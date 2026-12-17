@@ -156,21 +156,38 @@ def trilhas():
          (16, "G4", 1), (17.5, "E5", 1), (19, "G5", 1), (20, "E5", 2), (22.5, "C5", 1.5),
          (24, "F5", 1), (25.5, "E5", 1), (27, "D5", 1), (28, "C5", 3)],
         metais=0.18)
-    # Fácil e médio: leve, sem melodia (não compete com a leitura)
-    yield "trilha_facil_medio", trilha(
-        120,
-        ["D4 F4 A4", "Bb3 D4 F4", "G3 Bb3 D4", "A3 C#4 E4"] * 2,
-        ["D2", "Bb1", "G1", "A1"] * 2, [], metais=0.1)
-    # Difícil: menor, mais rápida, pulso grave
-    yield "trilha_dificil", trilha(
-        132,
-        ["E4 G4 B4", "C4 E4 G4", "A3 C4 E4", "B3 D#4 F#4"] * 2,
-        ["E2", "C2", "A1", "B1"] * 2, [], metais=0.12, tensao=0.07)
-    # Milhão: lenta e tensa, pulso constante
-    yield "trilha_milhao", trilha(
-        96,
-        ["A3 C4 E4", "A3 C4 F4", "A3 C4 E4", "G#3 B3 E4"],
-        ["A1", "F1", "A1", "E1"], [], metais=0.0, tensao=0.12, compassos_por_acorde=2)
+    # Perguntas: calmas e mais lentas; a tensão sobe do fácil ao milhão.
+    yield "trilha_facil_medio", calma(
+        84, ["D4 F4 A4", "Bb3 D4 F4", "G3 Bb3 D4", "A3 C#4 E4"] * 2, ["D2", "Bb1", "G1", "A1"] * 2)
+    yield "trilha_dificil", calma(
+        92, ["E4 G4 B4", "C4 E4 G4", "A3 C4 E4", "B3 D#4 F#4"] * 2, ["E2", "C2", "A1", "B1"] * 2,
+        pulso=0.05, coracao=0.0)
+    yield "trilha_milhao", calma(
+        76, ["A3 C4 E4", "A3 C4 F4", "A3 C4 E4", "G#3 B3 E4"], ["A1", "F1", "A1", "E1"],
+        pulso=0.09, coracao=0.6, compassos_por_acorde=2)
+
+
+def calma(bpm, acordes, baixos, pulso=0.0, coracao=0.0, compassos_por_acorde=1):
+    """Fundo das perguntas: acordes longos de teclado, baixo suave, sem bateria.
+    `pulso`: grave em colcheias (tensão); `coracao`: batida dupla grave no 1."""
+    batida = 60.0 / bpm
+    compasso = 4 * batida
+    total = len(acordes) * compassos_por_acorde * compasso
+    m = np.zeros(int(round(total * TAXA)))
+    for i, (ac, bx) in enumerate(zip(acordes, baixos)):
+        for c in range(compassos_por_acorde):
+            t0 = (i * compassos_por_acorde + c) * compasso
+            for b in (0, 2):
+                for k, f in enumerate(acorde(ac)):
+                    colocar(m, teclado(f, batida * 3.0, 0.11), t0 + b * batida + k * 0.03, True)
+            colocar(m, baixo(nota(bx), compasso * 0.9, 0.4), t0, True)
+            if pulso > 0:
+                for k in range(8):
+                    colocar(m, metal(nota(bx), batida * 0.3, pulso, 3), t0 + k * batida / 2, True)
+            if coracao > 0:
+                colocar(m, bumbo(coracao), t0, True)
+                colocar(m, bumbo(coracao * 0.6), t0 + 0.28, True)
+    return m
 
 
 # --- Efeitos ---------------------------------------------------------------
@@ -232,7 +249,7 @@ def gravar(nome, s, rms_alvo):
 def main():
     os.makedirs(PASTA, exist_ok=True)
     for nome, s in trilhas():
-        gravar(nome, s, 0.16)
+        gravar(nome, s, 0.16 if nome == "trilha_inicio" else 0.09)
     for nome, s in efeitos():
         # efeitos curtos com o mesmo volume percebido (RMS), sem pico estourado
         gravar(nome, s, 0.2 if nome != "tique" else 0.12)

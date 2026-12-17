@@ -224,4 +224,20 @@ static func tema_base() -> Theme:
 	_tema.set_stylebox("grabber", "VScrollBar", garra)
 	_tema.set_stylebox("grabber_highlight", "VScrollBar", garra)
 	_tema.set_stylebox("grabber_pressed", "VScrollBar", caixa(AMARELO, false, Color.TRANSPARENT, 0, 6, 6))
+	# Slider de volume: trilho tinta com contorno branco, preenchido em amarelo, puxador quadrado.
+	_tema.set_stylebox("slider", "HSlider", caixa(TINTA, false, BRANCO, 2, 0, 8))
+	_tema.set_stylebox("grabber_area", "HSlider", caixa(AMARELO, false, Color.TRANSPARENT, 0, 0, 8))
+	_tema.set_stylebox("grabber_area_highlight", "HSlider", caixa(AMARELO, false, Color.TRANSPARENT, 0, 0, 8))
+	_tema.set_stylebox("focus", "HSlider", foco())
+	var puxador := _quadrado(28, BRANCO, TINTA)
+	_tema.set_icon("grabber", "HSlider", puxador)
+	_tema.set_icon("grabber_highlight", "HSlider", _quadrado(28, AMARELO, TINTA))
+	_tema.set_icon("grabber_disabled", "HSlider", puxador)
 	return _tema
+
+
+static func _quadrado(lado: int, cor: Color, borda: Color) -> Texture2D:
+	var img := Image.create(lado, lado, false, Image.FORMAT_RGBA8)
+	img.fill(borda)
+	img.fill_rect(Rect2i(3, 3, lado - 6, lado - 6), cor)
+	return ImageTexture.create_from_image(img)

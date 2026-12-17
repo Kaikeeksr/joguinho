@@ -6,8 +6,8 @@ var principal: Principal
 var _ao_voltar: Callable
 var _tempo: Button
 var _tela_cheia: Button
-var _trilha: Button
-var _efeitos: Button
+var _trilha: HSlider
+var _efeitos: HSlider
 
 
 func _init(p_principal: Principal, ao_voltar: Callable) -> void:
@@ -32,14 +32,11 @@ func _ready() -> void:
 	add_child(caixa)
 	caixa.add_child(Tema.rotulo("Opções", 44, Tema.AMARELO, true))
 
-	_trilha = Tema.botao("", "branco", Tema.TAM_ALTERNATIVA)
-	_trilha.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	_trilha.pressed.connect(_trocar_volume.bind(true))
-	caixa.add_child(_trilha)
-	_efeitos = Tema.botao("", "branco", Tema.TAM_ALTERNATIVA)
-	_efeitos.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	_efeitos.pressed.connect(_trocar_volume.bind(false))
-	caixa.add_child(_efeitos)
+	_trilha = _slider(caixa, "Música", principal.opcoes.volume_trilha)
+	_trilha.value_changed.connect(_mudar_volume.bind(true))
+	_efeitos = _slider(caixa, "Efeitos", principal.opcoes.volume_efeitos)
+	_efeitos.value_changed.connect(_mudar_volume.bind(false))
+	_efeitos.drag_ended.connect(func(_mudou: bool) -> void: Som.efeito("escolher"))
 
 	_tempo = Tema.botao("", "branco", Tema.TAM_ALTERNATIVA)
 	_tempo.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
@@ -66,26 +63,37 @@ func _ready() -> void:
 
 
 func _atualizar() -> void:
-	_trilha.text = "Volume da trilha: %d%%" % roundi(principal.opcoes.volume_trilha * 100)
-	_efeitos.text = "Volume dos efeitos: %d%%" % roundi(principal.opcoes.volume_efeitos * 100)
 	var t := principal.opcoes.tempo
 	_tempo.text = "Tempo por pergunta: " + ("desligado" if t == 0 else "%d s" % t)
 	_tela_cheia.text = "Tela cheia: " + ("sim" if principal.opcoes.tela_cheia else "não")
 
 
-## Sobe de 20 em 20%; depois de 100% volta a 0 (mudo).
-func _trocar_volume(trilha: bool) -> void:
+func _slider(caixa: Container, nome: String, valor: float) -> HSlider:
+	var linha := HBoxContainer.new()
+	linha.add_theme_constant_override("separation", 24)
+	var rotulo := Tema.rotulo(nome, Tema.TAM_ALTERNATIVA)
+	rotulo.custom_minimum_size = Vector2(140, 0)
+	linha.add_child(rotulo)
+	var s := HSlider.new()
+	s.min_value = 0.0
+	s.max_value = 1.0
+	s.step = 0.05
+	s.value = valor
+	s.custom_minimum_size = Vector2(420, 40)
+	s.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	linha.add_child(s)
+	caixa.add_child(linha)
+	return s
+
+
+func _mudar_volume(valor: float, trilha: bool) -> void:
 	var o := principal.opcoes
-	var atual := o.volume_trilha if trilha else o.volume_efeitos
-	var novo := 0.0 if atual >= 0.99 else minf(1.0, snappedf(atual, 0.2) + 0.2)
 	if trilha:
-		o.volume_trilha = novo
+		o.volume_trilha = valor
 	else:
-		o.volume_efeitos = novo
-		Som.efeito("escolher")
+		o.volume_efeitos = valor
 	Som.definir_volumes(o.volume_trilha, o.volume_efeitos)
 	o.salvar()
-	_atualizar()
 
 
 func _trocar_tempo() -> void:

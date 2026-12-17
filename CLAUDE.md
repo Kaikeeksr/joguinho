@@ -198,7 +198,7 @@ JSON em `user://`. Gravar em arquivo temporário e renomear, mantendo um `.bak`;
 - **Ajudas:** botões tinta com ícone (`icones/`: Pular e Placas desenhados por nós; Cartas e Universitários do Game-icons.net) e texto. Parar em botão branco à direita (só no modo normal; no difícil o botão não aparece).
 - Mouse ou foco em Parar: mostra quanto leva parando e errando.
 - Após acerto, a explicação aparece no lugar das ajudas, com o botão Próxima pergunta.
-- **Painéis das ajudas:** coluna tinta à direita (~340 px), sobre a tela, sem cobrir nem empurrar pergunta e alternativas; botão Voltar. Cartas: quatro cartas viradas, a escolhida gira e mostra o valor. Placas: barras que sobem juntas, com %. Universitários: três palpites que entram um de cada vez.
+- **Painéis das ajudas:** coluna tinta à direita (~340 px), sobre a tela, sem cobrir nem empurrar pergunta e alternativas; botão Voltar. Cartas: quatro cartas de baralho viradas (verso listrado próprio), a escolhida gira e mostra a frente: K de copas (Rei), A de espadas (Ás), 2 de paus, 3 de ouros. Placas: barras que sobem juntas, com %. Universitários: três palpites que entram um de cada vez.
 
 ### Controles
 
@@ -235,7 +235,7 @@ Apoio: tinta `#1C1320` e branco. O amarelo `#FFD23F` só aparece na escolha do j
 | Errada escolhida | Mantém a cor da escolha, texto riscado e X desenhado |
 | Eliminada | Só contorno, texto com 40% de opacidade, sem clique |
 
-Certo e errado nunca dependem só da cor.
+Ao revelar, a alternativa pisca verde (`#1FA64A`) no acerto e vermelho (`#D7263D`) no erro: 3 vezes, 2,5 por segundo. Certo e errado nunca dependem só da cor.
 
 **Tipografia:** Bowlby One no nome do jogo, valores e cronômetro; Archivo no resto, peso 700 em perguntas e alternativas. Ambas OFL, do repositório `google/fonts`, com acentos do português. Incluir os arquivos de licença.
 
@@ -275,9 +275,9 @@ Shader próprio sobre a tela toda: linhas de varredura leves, curvatura discreta
 
 Tudo original, sintetizado por `ferramentas/gerar_audio.py`, timbre de teclado e metais de TV dos anos 2000. Não imitar melodias de programas existentes.
 
-- **Trilhas em loop, sem emenda audível:** início, fácil e médio, difícil, milhão. A tensão cresce de uma para outra.
+- **Trilhas em loop, sem emenda audível:** início (animada, só nos menus), fácil e médio, difícil, milhão. As das perguntas são calmas e mais baixas que a do menu; a tensão cresce até o milhão.
 - **Efeitos:** escolher, confirmar, acerto, erro, virar carta, votação, tique do tempo, tempo esgotado, subir na escada, mudar de nível, parar, prêmio máximo.
-- Dois volumes: Trilha e Efeitos. A trilha abaixa durante o suspense e as ajudas.
+- Dois volumes, em sliders nas Opções: Música e Efeitos. A trilha abaixa durante o suspense e as ajudas.
 - Nenhum efeito satura nem toca muito mais alto que os outros.
 
 ## Organização
@@ -327,7 +327,6 @@ Conferir também por captura de tela, com a pergunta e as alternativas mais long
 
 Demo jogável com todas as telas. Ainda falta:
 
-- som (fase 4);
 - imagem de tubo (shader);
 - clique ou `Enter` acelerando as animações;
-- volumes e imagem de tubo na tela de Opções (hoje: só tempo e tela cheia).
+- imagem de tubo na tela de Opções.
