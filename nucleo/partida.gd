@@ -153,6 +153,9 @@ func terminou() -> bool:
 # --- Ações ----------------------------------------------------------------
 
 func comecar() -> void:
+	# Começar por cima de outra conta como abandoná-la: os assuntos dela entram nos
+	# recentes antes do primeiro sorteio, em vez de sumirem ao sobrescrever a salva.
+	perfil.abandonar_partida()
 	data = Time.get_datetime_string_from_system(false, true)
 	_nova_pergunta()
 

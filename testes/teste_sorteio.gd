@@ -18,9 +18,13 @@ func teste_200_partidas() -> void:
 		var ids_vistos := {}
 		var assuntos_vistos := {}
 		var tema_anterior := ""
+		# Cada exibição acrescenta um id a p.ids; contar por aí detecta também
+		# uma pergunta repetida, que o id sozinho não distinguiria.
+		var exibidas := 0
 		p.comecar()
 		while true:
-			if p.estado == Partida.PERGUNTANDO and not ids_vistos.has(p.pergunta_id):
+			if p.estado == Partida.PERGUNTANDO and p.ids.size() > exibidas:
+				exibidas = p.ids.size()
 				var pergunta := p.pergunta()
 				var nivel := p.nivel()
 				checar(not ids_vistos.has(p.pergunta_id), "pergunta repetida na partida")
@@ -174,3 +178,20 @@ func teste_mesma_semente_mesmo_resultado() -> void:
 	var a := partida_ate(10, banco, rng(77))
 	var b := partida_ate(10, banco, rng(77))
 	igual(a.ids, b.ids, "mesma semente, mesmas perguntas")
+
+
+## Com assunto vazio (as 616 atuais), o assunto não impede repetir. Depois de
+## reabastecer, as perguntas desta partida voltam para a fila e não podem ser sorteadas.
+func teste_assunto_vazio_nao_repete_na_partida() -> void:
+	var lista: Array = []
+	for i in 2:
+		lista.append({"id": "FAC-ESP-00%d" % (i + 1), "nivel": "facil", "tema": "esporte",
+			"assunto": "", "pergunta": "p%d" % i, "certa": "a", "erradas": ["b", "c", "d"]})
+	var banco := Banco.de_lista(lista)
+	for semente in 50:
+		var perfil := Perfil.new()
+		perfil.filas["facil"] = []
+		perfil.vistas["facil"] = ["FAC-ESP-001", "FAC-ESP-002"]
+		var contexto := {"ids": ["FAC-ESP-002"], "assuntos": [""], "tema_anterior": "esporte"}
+		igual(Sorteio.sortear(perfil, banco, "facil", contexto, rng(semente)), "FAC-ESP-001",
+			"não repete pergunta desta partida (semente %d)" % semente)

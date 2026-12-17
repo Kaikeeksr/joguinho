@@ -79,17 +79,22 @@ static func sortear(
 		for a: String in partida:
 			if a != "":
 				recentes[a] = true
+	var ids_na_partida := {}
+	for id: String in ids_partida:
+		ids_na_partida[id] = true
 	var na_partida := {}
 	for a: String in assuntos_partida:
 		if a != "":
 			na_partida[a] = true
 
 	info["reabasteceu"] = false
-	var escolhido := _procurar(perfil, banco, nivel, tema_anterior, na_partida, recentes, info)
+	var escolhido := _procurar(
+		perfil, banco, nivel, tema_anterior, ids_na_partida, na_partida, recentes, info)
 	if escolhido == "":
 		reabastecer(perfil, nivel, rng)
 		info["reabasteceu"] = true
-		escolhido = _procurar(perfil, banco, nivel, tema_anterior, na_partida, recentes, info)
+		escolhido = _procurar(
+			perfil, banco, nivel, tema_anterior, ids_na_partida, na_partida, recentes, info)
 	if escolhido == "":
 		for id: String in perfil.filas.get(nivel, []):
 			if not ids_partida.has(id):
@@ -109,24 +114,42 @@ static func sortear(
 
 static func _procurar(
 		perfil: Perfil, banco: Banco, nivel: String, tema_anterior: String,
-		na_partida: Dictionary, recentes: Dictionary, info: Dictionary) -> String:
+		ids_na_partida: Dictionary, na_partida: Dictionary, recentes: Dictionary,
+		info: Dictionary) -> String:
+	# Uma só passada pela fila: guarda a primeira que serve à regra 2 e à regra 3
+	# e para na primeira que serve à regra 1. Dá o mesmo resultado que testar
+	# as regras uma de cada vez, sem varrer a fila três vezes.
 	var fila: Array = perfil.filas.get(nivel, [])
-	for regra in [1, 2, 3]:
-		for id: String in fila:
-			var p := banco.pergunta(id)
-			if p.is_empty():
-				continue
-			var assunto: String = p["assunto"]
-			# Assunto vazio nunca conflita: as 616 atuais ainda não têm assunto.
-			if assunto != "" and na_partida.has(assunto):
-				continue
-			if regra <= 2 and tema_anterior != "" and p["tema"] == tema_anterior:
-				continue
-			if regra == 1 and assunto != "" and recentes.has(assunto):
-				continue
-			info["regra"] = regra
-			return id
-	return ""
+	var pela_regra_2 := ""
+	var pela_regra_3 := ""
+	for id: String in fila:
+		# Depois de reabastecer, as desta partida também estão na fila. Com assunto
+		# vazio, só o id impede que voltem na mesma partida.
+		if ids_na_partida.has(id):
+			continue
+		var p := banco.pergunta(id)
+		if p.is_empty():
+			continue
+		var assunto: String = p["assunto"]
+		# Assunto vazio nunca conflita: as 616 atuais ainda não têm assunto.
+		if assunto != "" and na_partida.has(assunto):
+			continue
+		if pela_regra_3 == "":
+			pela_regra_3 = id
+		if tema_anterior != "" and p["tema"] == tema_anterior:
+			continue
+		if assunto != "" and recentes.has(assunto):
+			if pela_regra_2 == "":
+				pela_regra_2 = id
+			continue
+		info["regra"] = 1
+		return id
+	if pela_regra_2 != "":
+		info["regra"] = 2
+		return pela_regra_2
+	if pela_regra_3 != "":
+		info["regra"] = 3
+	return pela_regra_3
 
 
 ## Ordem de exibição das alternativas: lista de 4 índices, onde 0 é a certa.

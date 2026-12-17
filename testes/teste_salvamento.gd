@@ -183,6 +183,13 @@ func teste_arquivo_corrompido_usa_bak() -> void:
 
 	checar(not Arquivo.salvar_json(caminho, {"valor": 1}), "recusa arquivo sem versao")
 
+	# Salvar por cima de um principal corrompido mantém o .bak bom.
+	f = FileAccess.open(caminho, FileAccess.WRITE)
+	f.store_string("lixo")
+	f.close()
+	checar(Arquivo.salvar_json(caminho, {"versao": 1, "valor": "terceiro"}), "salvar 3")
+	igual(Arquivo.carregar_json(caminho + ".bak").get("valor"), "primeiro", ".bak bom preservado")
+
 
 func teste_perfil_corrompido_recuperado() -> void:
 	var banco := banco_sintetico()
@@ -237,3 +244,17 @@ func teste_opcoes() -> void:
 	igual(lido.tempo, 30, "tempo salvo")
 	igual(lido.volume_trilha, 0.25, "volume salvo")
 	igual(lido.ultimo_perfil, "abc", "último perfil")
+
+
+func teste_nova_partida_por_cima_conta_como_abandonada() -> void:
+	var banco := banco_sintetico()
+	var p := partida_ate(4, banco, rng(16))
+	var perfil := p.perfil
+	var assuntos: Array = p.assuntos.duplicate()
+	var q := Partida.new(perfil, banco, rng(17))
+	q.comecar()
+	igual(perfil.partidas.size(), 0, "abandonada não entra no histórico")
+	igual(perfil.assuntos_recentes.size(), 1, "assuntos da abandonada entram nos recentes")
+	igual(perfil.assuntos_recentes[0], assuntos, "os assuntos certos")
+	checar(not assuntos.has(q.pergunta().get("assunto")), "primeiro sorteio já evita esses assuntos")
+	igual(perfil.partida_em_andamento.get("pergunta_id"), q.pergunta_id, "salva a nova")

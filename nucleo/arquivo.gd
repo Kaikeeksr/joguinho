@@ -21,12 +21,21 @@ static func salvar_json(caminho: String, dados: Dictionary) -> bool:
 	if arquivo == null:
 		push_error("Não foi possível gravar %s" % temporario)
 		return false
-	arquivo.store_string(JSON.stringify(dados, "\t"))
+	var gravou := arquivo.store_string(JSON.stringify(dados))  # sem indentação: menor e mais rápido
 	arquivo.flush()
+	gravou = gravou and arquivo.get_error() == OK
 	arquivo.close()
+	# Disco cheio, por exemplo: não troca o principal por um temporário pela metade.
+	if not gravou:
+		push_error("Falha ao gravar %s" % temporario)
+		DirAccess.remove_absolute(temporario)
+		return false
 
 	# O principal atual vira o .bak; o temporário vira o principal.
 	# Se o processo cair no meio, o .bak continua válido.
+	# Um principal corrompido não pode substituir um .bak bom.
+	if FileAccess.file_exists(caminho) and _ler(caminho).is_empty():
+		DirAccess.remove_absolute(caminho)
 	if FileAccess.file_exists(caminho):
 		if FileAccess.file_exists(copia):
 			DirAccess.remove_absolute(copia)
