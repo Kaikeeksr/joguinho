@@ -22,6 +22,7 @@ func _ready() -> void:
 	add_child(fundo)
 	banco = Banco.carregar()
 	opcoes = Opcoes.carregar()
+	Som.definir_volumes(opcoes.volume_trilha, opcoes.volume_efeitos)
 	_aplicar_tela_cheia()
 	if opcoes.ultimo_perfil != "":
 		var p := Perfil.carregar(opcoes.ultimo_perfil)
@@ -106,11 +107,13 @@ func _trocar(nova: Control) -> void:
 
 
 func ir_inicio() -> void:
+	Som.trilha("inicio")
 	fundo.mudar(Tema.FACIL)
 	_trocar(TelaInicio.new(self))
 
 
 func ir_perfis() -> void:
+	Som.trilha("inicio")
 	fundo.mudar(Tema.FACIL)
 	_trocar(TelaPerfis.new(self))
 
@@ -157,6 +160,10 @@ func continuar_partida() -> void:
 
 ## Escada antes da pergunta `numero`.
 func ir_escada(numero: int) -> void:
+	var nivel := Partida.nivel_da(numero, partida.modo)
+	Som.trilha(TelaJogo.trilha_do_nivel(nivel))
+	if numero > 1:
+		Som.efeito("mudar_nivel" if nivel != Partida.nivel_da(numero - 1, partida.modo) else "subir_escada")
 	fundo.mudar(Tema.cor_nivel(Partida.nivel_da(numero, partida.modo)))
 	_trocar(TelaEscada.new(self, numero))
 
@@ -176,6 +183,9 @@ func ir_jogo() -> void:
 
 
 func ir_resultado() -> void:
+	Som.trilha("")
+	if partida.motivo == "ganhou":
+		Som.efeito("premio_maximo")
 	fundo.mudar(Tema.MILHAO if partida.motivo == "ganhou" else Tema.cor_nivel(partida.nivel()))
 	_trocar(TelaResultado.new(self))
 

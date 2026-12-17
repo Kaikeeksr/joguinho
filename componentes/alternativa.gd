@@ -15,6 +15,8 @@ var indice: int = 0
 var texto: String = ""
 var situacao: String = NORMAL
 var no_milhao: bool = false
+var _brilho := Color.TRANSPARENT
+var _piscar: Tween
 
 
 func _init(p_indice: int = 0) -> void:
@@ -36,6 +38,22 @@ func definir(p_texto: String, p_situacao: String, p_milhao: bool) -> void:
 	mouse_default_cursor_shape = Control.CURSOR_ARROW if disabled else Control.CURSOR_POINTING_HAND
 	focus_mode = Control.FOCUS_NONE if disabled else Control.FOCUS_ALL
 	queue_redraw()
+
+
+## Pisca a faixa na cor dada: três vezes, a 2,5 por segundo (nunca mais de 3 por segundo).
+func piscar(cor: Color) -> void:
+	if _piscar != null and _piscar.is_valid():
+		_piscar.kill()
+	_piscar = create_tween()
+	for i in 3:
+		_piscar.tween_callback(func() -> void:
+			_brilho = cor
+			queue_redraw())
+		_piscar.tween_interval(0.2)
+		_piscar.tween_callback(func() -> void:
+			_brilho = Color.TRANSPARENT
+			queue_redraw())
+		_piscar.tween_interval(0.2)
 
 
 func _notification(what: int) -> void:
@@ -73,6 +91,11 @@ func _draw() -> void:
 		if is_hovered() and situacao == NORMAL:
 			fundo = fundo.lerp(Tema.BRANCO, 0.12)
 		draw_rect(r, fundo)
+
+	if _brilho.a > 0.0:
+		draw_rect(r, _brilho)
+		fundo = _brilho
+		cor_texto = Tema.BRANCO
 
 	# Letra no quadrado.
 	var lado := size.y

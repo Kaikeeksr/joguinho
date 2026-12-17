@@ -50,6 +50,7 @@ func _init(p_principal: Principal) -> void:
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_construir()
+	Som.trilha(trilha_do_nivel(partida.nivel()))
 	match partida.estado:
 		Partida.SUSPENSE:
 			_mostrar_pergunta(false)
@@ -301,6 +302,8 @@ func _atualizar_cronometro() -> void:
 		_ultimo_segundo = s
 		_cronometro_texto.text = str(s)
 		_cronometro_texto.add_theme_color_override("font_color", Tema.AMARELO if final else Tema.BRANCO)
+		if final and s > 0:
+			Som.efeito("tique")
 		if final:
 			_cronometro.scale = Vector2(1.25, 1.25)
 			create_tween().tween_property(_cronometro, "scale", Vector2(1.12, 1.12), 0.3)
@@ -322,6 +325,7 @@ func _process(delta: float) -> void:
 func _escolher(i: int) -> void:
 	if _ocupado or not partida.escolher(i):
 		return
+	Som.efeito("escolher")
 	_atualizar_faixas()
 	_confirmar.visible = true
 	_confirmar.grab_focus()
@@ -330,6 +334,7 @@ func _escolher(i: int) -> void:
 func _confirmar_resposta() -> void:
 	if _ocupado or not partida.confirmar():
 		return
+	Som.efeito("confirmar")
 	_suspense(false)
 
 
@@ -341,6 +346,7 @@ func _suspense(retomado: bool) -> void:
 	for f in _faixas:
 		f.focus_mode = Control.FOCUS_NONE
 		f.release_focus()
+	Som.abaixar(true)
 	var espera: float = 0.6 if retomado else Tema.SUSPENSE.get(partida.nivel(), 1.2)
 	await get_tree().create_timer(espera).timeout
 	if not is_inside_tree():
@@ -365,6 +371,9 @@ func _mostrar_acerto(animar: bool) -> void:
 		_faixas[i].definir(str(textos[i]), s, partida.nivel() == "milhao")
 		_faixas[i].focus_mode = Control.FOCUS_NONE
 	if animar:
+		Som.abaixar(false)
+		Som.efeito("acerto")
+		_faixas[certa].piscar(Tema.VERDE)
 		var t := create_tween()
 		t.tween_method(func(v: int) -> void: _valor.text = Tema.dinheiro(v),
 			partida.acumulado / 2, partida.acumulado, 0.5)
@@ -376,8 +385,10 @@ func _mostrar_acerto(animar: bool) -> void:
 		_mostrar_rodape(str(partida.pergunta().get("explicacao", "")), "Próxima pergunta")
 
 
-func _mostrar_erro(titulo: String) -> void:
+func _mostrar_erro(titulo: String, efeito: String = "erro") -> void:
 	_ocupado = true
+	Som.cortar_trilha()
+	Som.efeito(efeito)
 	_ajudas.visible = false
 	_parar_info.visible = false
 	_confirmar.visible = false
@@ -390,6 +401,8 @@ func _mostrar_erro(titulo: String) -> void:
 			s = Alternativa.ERRADA
 		_faixas[i].definir(str(textos[i]), s, milhao)
 		_faixas[i].focus_mode = Control.FOCUS_NONE
+	if partida.escolhida >= 0:
+		_faixas[partida.escolhida].piscar(Tema.VERMELHO)
 	await get_tree().create_timer(ATRASO_CERTA).timeout
 	if not is_inside_tree():
 		return
@@ -402,7 +415,7 @@ func _mostrar_erro(titulo: String) -> void:
 func _tempo_esgotado() -> void:
 	set_process(false)
 	_atualizar_cronometro()
-	_mostrar_erro("O tempo acabou.")
+	_mostrar_erro("O tempo acabou.", "tempo_esgotado")
 
 
 func _mostrar_rodape(texto: String, botao: String) -> void:
@@ -461,6 +474,7 @@ func _limpar_painel(titulo: String) -> void:
 
 
 func _abrir_painel(animar: bool) -> void:
+	Som.abaixar(true)
 	_confirmar.visible = false
 	_painel.visible = true
 	if animar:
@@ -479,6 +493,8 @@ func _abrir_painel(animar: bool) -> void:
 
 func _fechar_painel() -> void:
 	_painel.visible = false
+	if partida.estado != Partida.SUSPENSE:
+		Som.abaixar(false)
 
 
 func _focar_painel() -> void:
@@ -519,14 +535,9 @@ func _painel_cartas() -> void:
 	grade.add_theme_constant_override("v_separation", 18)
 	_painel_conteudo.add_child(grade)
 	for i in 4:
-		var b := Button.new()
-		b.custom_minimum_size = Vector2(130, 118)
-		var aberta := i == virada
-		Tema.estilizar_botao(b, "branco" if aberta else "amarelo", 40)
-		b.add_theme_font_override("font", Tema.fonte_titulo())
-		b.text = str(partida.cartas[i]) if aberta else "?"
-		b.pivot_offset = b.custom_minimum_size / 2.0
-		b.disabled = virada >= 0 and not aberta
+		var b := Carta.new(str(partida.cartas[i]))
+		b.aberta = i == virada
+		b.disabled = virada >= 0 and i != virada
 		b.pressed.connect(_virar_carta.bind(i, b))
 		grade.add_child(b)
 		if virada < 0 and i == 0:
@@ -552,9 +563,12 @@ func _virar_carta(i: int, b: Button) -> void:
 	if partida.carta_virada >= 0:
 		return
 	partida.virar_carta(i)
+	Som.efeito("virar_carta")
 	var t := create_tween()
 	t.tween_property(b, "scale:x", 0.0, 0.15)
 	t.tween_callback(func() -> void:
+		if b is Carta:
+			(b as Carta).aberta = true
 		_atualizar_faixas())
 	t.tween_property(b, "scale:x", 1.0, 0.15)
 	t.tween_callback(func() -> void:
@@ -591,6 +605,7 @@ func _painel_placas(animar: bool) -> void:
 		barras.append(barra)
 		alvos.append(maxf(4.0, voto * 1.8))
 	if animar:
+		Som.efeito("votacao")
 		var t := create_tween().set_parallel(true)
 		for i in 4:
 			t.tween_property(barras[i], "custom_minimum_size:y", alvos[i], 0.8) \
@@ -652,6 +667,7 @@ func _abrir_painel_parada(animar: bool) -> void:
 
 func _confirmar_parada() -> void:
 	if partida.confirmar_parada():
+		Som.efeito("parar")
 		principal.ir_resultado()
 
 
@@ -775,3 +791,12 @@ func _fechar_menu() -> void:
 		_avancar.grab_focus()
 	else:
 		_focar_primeira()
+
+
+static func trilha_do_nivel(nivel: String) -> String:
+	match nivel:
+		"dificil":
+			return "dificil"
+		"milhao":
+			return "milhao"
+	return "facil_medio"

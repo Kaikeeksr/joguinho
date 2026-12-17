@@ -9,6 +9,10 @@ run/main_scene="res://telas/principal.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 run/low_processor_mode=true
 
+[autoload]
+
+Som="*res://componentes/som.gd"
+
 [display]
 
 window/size/viewport_width=1280

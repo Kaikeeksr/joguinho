@@ -43,7 +43,8 @@ for (let v = 0; v < 2; v++) {
 }
 
 // Ícones de Cartas e Universitários: Game-icons.net (Lorc, Delapouite e colaboradores, CC BY 3.0). Brancos, para botões tinta.
-const ICONES = { cartas: "card-random", universitarios: "graduate-cap" };
+const ICONES = { cartas: "card-random", universitarios: "graduate-cap",
+  naipe_copas: "hearts", naipe_espadas: "spades", naipe_paus: "clubs", naipe_ouros: "diamonds" };
 fs.mkdirSync(path.join(raiz, "icones"), { recursive: true });
 for (const [nome, id] of Object.entries(ICONES)) {
   const i = gameIcons.icons[id];

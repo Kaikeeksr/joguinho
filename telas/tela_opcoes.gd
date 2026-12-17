@@ -1,11 +1,13 @@
 class_name TelaOpcoes
 extends Control
-## Opções: tempo por pergunta e tela cheia. Volumes e imagem de tubo entram com o som e o shader.
+## Opções: volumes, tempo por pergunta e tela cheia. A imagem de tubo entra com o shader.
 
 var principal: Principal
 var _ao_voltar: Callable
 var _tempo: Button
 var _tela_cheia: Button
+var _trilha: Button
+var _efeitos: Button
 
 
 func _init(p_principal: Principal, ao_voltar: Callable) -> void:
@@ -30,6 +32,15 @@ func _ready() -> void:
 	add_child(caixa)
 	caixa.add_child(Tema.rotulo("Opções", 44, Tema.AMARELO, true))
 
+	_trilha = Tema.botao("", "branco", Tema.TAM_ALTERNATIVA)
+	_trilha.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_trilha.pressed.connect(_trocar_volume.bind(true))
+	caixa.add_child(_trilha)
+	_efeitos = Tema.botao("", "branco", Tema.TAM_ALTERNATIVA)
+	_efeitos.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_efeitos.pressed.connect(_trocar_volume.bind(false))
+	caixa.add_child(_efeitos)
+
 	_tempo = Tema.botao("", "branco", Tema.TAM_ALTERNATIVA)
 	_tempo.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	_tempo.pressed.connect(_trocar_tempo)
@@ -51,13 +62,30 @@ func _ready() -> void:
 	voltar.pressed.connect(_voltar)
 	caixa.add_child(voltar)
 	_atualizar()
-	_tempo.call_deferred("grab_focus")
+	_trilha.call_deferred("grab_focus")
 
 
 func _atualizar() -> void:
+	_trilha.text = "Volume da trilha: %d%%" % roundi(principal.opcoes.volume_trilha * 100)
+	_efeitos.text = "Volume dos efeitos: %d%%" % roundi(principal.opcoes.volume_efeitos * 100)
 	var t := principal.opcoes.tempo
 	_tempo.text = "Tempo por pergunta: " + ("desligado" if t == 0 else "%d s" % t)
 	_tela_cheia.text = "Tela cheia: " + ("sim" if principal.opcoes.tela_cheia else "não")
+
+
+## Sobe de 20 em 20%; depois de 100% volta a 0 (mudo).
+func _trocar_volume(trilha: bool) -> void:
+	var o := principal.opcoes
+	var atual := o.volume_trilha if trilha else o.volume_efeitos
+	var novo := 0.0 if atual >= 0.99 else minf(1.0, snappedf(atual, 0.2) + 0.2)
+	if trilha:
+		o.volume_trilha = novo
+	else:
+		o.volume_efeitos = novo
+		Som.efeito("escolher")
+	Som.definir_volumes(o.volume_trilha, o.volume_efeitos)
+	o.salvar()
+	_atualizar()
 
 
 func _trocar_tempo() -> void:
