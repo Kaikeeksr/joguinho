@@ -17,8 +17,8 @@ SEMENTES.forEach((s, i) => {
   fs.writeFileSync(path.join(raiz, "avatares", `avatar_${String(i + 1).padStart(2, "0")}.svg`), svg);
 });
 
-// Ícones das ajudas: Game-icons.net (Lorc, Delapouite e colaboradores, CC BY 3.0). Brancos, para botões tinta.
-const ICONES = { pular: "next-button", cartas: "card-random", placas: "vote", universitarios: "graduate-cap" };
+// Ícones de Cartas, Placas e Universitários: Game-icons.net (Lorc, Delapouite e colaboradores, CC BY 3.0). Brancos, para botões tinta.
+const ICONES = { cartas: "card-random", placas: "vote", universitarios: "graduate-cap" };
 fs.mkdirSync(path.join(raiz, "icones"), { recursive: true });
 for (const [nome, id] of Object.entries(ICONES)) {
   const i = gameIcons.icons[id];
@@ -27,4 +27,8 @@ for (const [nome, id] of Object.entries(ICONES)) {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="64" height="64">${corpo}</svg>\n`;
   fs.writeFileSync(path.join(raiz, "icones", `${nome}.svg`), svg);
 }
+// Pular: desenho nosso (duas setas chapadas).
+fs.writeFileSync(path.join(raiz, "icones", "pular.svg"),
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="64" height="64" fill="#FFFFFF">' +
+  '<path d="M3 4h4l7 8-7 8H3l7-8z"/><path d="M11 4h4l7 8-7 8h-4l7-8z"/></svg>\n');
 console.log("12 avatares e 4 ícones gerados.");
