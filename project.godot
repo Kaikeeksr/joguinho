@@ -5,6 +5,7 @@ config_version=5
 [application]
 
 config/name="Tudo ou Metade"
+run/main_scene="res://telas/principal.tscn"
 config/features=PackedStringArray("4.8")
 
 [display]
@@ -13,8 +14,14 @@ window/size/viewport_width=1280
 window/size/viewport_height=720
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
+window/size/window_width_override=1280
+window/size/window_height_override=720
 
 [debug]
 
 gdscript/warnings/untyped_declaration=1
 gdscript/warnings/inferred_declaration=0
+
+[rendering]
+
+environment/defaults/default_clear_color=Color(0.109804, 0.0745098, 0.12549, 1)
