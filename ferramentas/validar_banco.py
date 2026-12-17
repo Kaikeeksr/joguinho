@@ -115,7 +115,7 @@ def validar(perguntas: list) -> list:
             erros.append(f"{ident}: explicação com mais de uma frase")
 
         alternativas = [p["certa"], *p["erradas"]]
-        if len(alternativas) != 4 or len({normalizar(a) for a in alternativas}) != 4 or not all(a.strip() for a in alternativas):
+        if len(alternativas) != 4 or len({" ".join(a.lower().split()) for a in alternativas}) != 4 or not all(a.strip() for a in alternativas):
             erros.append(f"{ident}: precisa de 4 alternativas distintas")
 
         if m and int(m[3]) > ANTIGAS.get(ident[:7], 0) and not p["fonte"].startswith("https://"):
