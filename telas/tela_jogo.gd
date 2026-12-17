@@ -799,4 +799,6 @@ static func trilha_do_nivel(nivel: String) -> String:
 			return "dificil"
 		"milhao":
 			return "milhao"
-	return "facil_medio"
+		"medio":
+			return "medio"
+	return "facil"

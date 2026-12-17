@@ -156,37 +156,62 @@ def trilhas():
          (16, "G4", 1), (17.5, "E5", 1), (19, "G5", 1), (20, "E5", 2), (22.5, "C5", 1.5),
          (24, "F5", 1), (25.5, "E5", 1), (27, "D5", 1), (28, "C5", 3)],
         metais=0.18)
-    # Perguntas: calmas e mais lentas; a tensão sobe do fácil ao milhão.
-    yield "trilha_facil_medio", calma(
-        84, ["D4 F4 A4", "Bb3 D4 F4", "G3 Bb3 D4", "A3 C#4 E4"] * 2, ["D2", "Bb1", "G1", "A1"] * 2)
-    yield "trilha_dificil", calma(
-        92, ["E4 G4 B4", "C4 E4 G4", "A3 C4 E4", "B3 D#4 F#4"] * 2, ["E2", "C2", "A1", "B1"] * 2,
-        pulso=0.05, coracao=0.0)
-    yield "trilha_milhao", calma(
-        76, ["A3 C4 E4", "A3 C4 F4", "A3 C4 E4", "G#3 B3 E4"], ["A1", "F1", "A1", "E1"],
-        pulso=0.09, coracao=0.6, compassos_por_acorde=2)
+    # Perguntas: uma por nível, mais baixas que a do menu; a tensão sobe até o milhão.
+    yield "trilha_facil", jogo(
+        96, ["C4 E4 G4", "A3 C4 E4", "F3 A3 C4", "G3 B3 D4"] * 2, ["C2", "A1", "F2", "G2"] * 2,
+        bumbo_vol=0.35, chimbal_vol=0.35)
+    yield "trilha_medio", jogo(
+        104, ["D4 F4 A4", "Bb3 D4 F4", "G3 Bb3 D4", "A3 C#4 E4"] * 2, ["D2", "Bb1", "G1", "A1"] * 2,
+        bumbo_vol=0.45, chimbal_vol=0.4, caixa_vol=0.22, pulso=0.04)
+    yield "trilha_dificil", jogo(
+        116, ["E4 G4 B4", "C4 E4 G4", "A3 C4 E4", "B3 D#4 F#4"] * 2, ["E2", "C2", "A1", "B1"] * 2,
+        bumbo_vol=0.55, chimbal_vol=0.45, caixa_vol=0.3, pulso=0.08, semicolcheias=True,
+        estocadas=0.12, ostinato=["E5", "F5"])
+    yield "trilha_milhao", jogo(
+        124, ["A3 C4 E4", "Bb3 D4 F4", "A3 C4 E4", "G#3 B3 E4"] * 2, ["A1", "Bb1", "A1", "E1"] * 2,
+        bumbo_vol=0.7, chimbal_vol=0.5, caixa_vol=0.35, pulso=0.12, semicolcheias=True,
+        estocadas=0.18, ostinato=["A5", "Bb5"], coracao=0.6, rufar=0.25)
 
 
-def calma(bpm, acordes, baixos, pulso=0.0, coracao=0.0, compassos_por_acorde=1):
-    """Fundo das perguntas: acordes longos de teclado, baixo suave, sem bateria.
-    `pulso`: grave em colcheias (tensão); `coracao`: batida dupla grave no 1."""
+def jogo(bpm, acordes, baixos, bumbo_vol=0.4, chimbal_vol=0.3, caixa_vol=0.0, pulso=0.0,
+         semicolcheias=False, estocadas=0.0, ostinato=None, coracao=0.0, rufar=0.0):
+    """Fundo das perguntas. Cada nível liga mais camadas: pulso grave, metais,
+    ostinato de semitom, batida de coração e rufar no fim do ciclo."""
     batida = 60.0 / bpm
     compasso = 4 * batida
-    total = len(acordes) * compassos_por_acorde * compasso
+    total = len(acordes) * compasso
     m = np.zeros(int(round(total * TAXA)))
     for i, (ac, bx) in enumerate(zip(acordes, baixos)):
-        for c in range(compassos_por_acorde):
-            t0 = (i * compassos_por_acorde + c) * compasso
-            for b in (0, 2):
-                for k, f in enumerate(acorde(ac)):
-                    colocar(m, teclado(f, batida * 3.0, 0.11), t0 + b * batida + k * 0.03, True)
-            colocar(m, baixo(nota(bx), compasso * 0.9, 0.4), t0, True)
-            if pulso > 0:
-                for k in range(8):
-                    colocar(m, metal(nota(bx), batida * 0.3, pulso, 3), t0 + k * batida / 2, True)
-            if coracao > 0:
-                colocar(m, bumbo(coracao), t0, True)
-                colocar(m, bumbo(coracao * 0.6), t0 + 0.28, True)
+        t0 = i * compasso
+        for b in (0, 1.5, 2.5):
+            for f in acorde(ac):
+                colocar(m, teclado(f, batida * 1.6, 0.1), t0 + b * batida, True)
+        for b in (0, 2, 3.5):
+            colocar(m, baixo(nota(bx), batida * 0.9, 0.5), t0 + b * batida, True)
+        for b in (0, 2):
+            colocar(m, bumbo(bumbo_vol), t0 + b * batida, True)
+        if caixa_vol > 0:
+            for b in (1, 3):
+                colocar(m, caixa(caixa_vol), t0 + b * batida, True)
+        passos = 16 if semicolcheias else 8
+        for k in range(passos):
+            colocar(m, chimbal(chimbal_vol * (1.0 if k % 2 else 0.6)), t0 + k * compasso / passos, True)
+        if pulso > 0:
+            for k in range(passos):
+                colocar(m, metal(nota(bx), batida * 0.2, pulso, 3), t0 + k * compasso / passos, True)
+        if estocadas > 0:
+            for b in (0, 2.5):
+                for f in acorde(ac):
+                    colocar(m, metal(f, batida * 0.35, estocadas, 8), t0 + b * batida, True)
+        if ostinato:
+            for k in range(8):
+                colocar(m, teclado(nota(ostinato[k % 2]), batida * 0.45, 0.09), t0 + k * batida / 2, True)
+        if coracao > 0:
+            colocar(m, bumbo(coracao), t0, True)
+            colocar(m, bumbo(coracao * 0.7), t0 + 0.26, True)
+        if rufar > 0 and i == len(acordes) - 1:
+            for k in range(16):
+                colocar(m, caixa(rufar * (0.4 + 0.6 * k / 15)), t0 + 2 * batida + k * batida / 8, True)
     return m
 
 
@@ -249,7 +274,9 @@ def gravar(nome, s, rms_alvo):
 def main():
     os.makedirs(PASTA, exist_ok=True)
     for nome, s in trilhas():
-        gravar(nome, s, 0.16 if nome == "trilha_inicio" else 0.09)
+        volumes = {"trilha_inicio": 0.16, "trilha_facil": 0.08, "trilha_medio": 0.09,
+                   "trilha_dificil": 0.1, "trilha_milhao": 0.11}
+        gravar(nome, s, volumes[nome])
     for nome, s in efeitos():
         # efeitos curtos com o mesmo volume percebido (RMS), sem pico estourado
         gravar(nome, s, 0.2 if nome != "tique" else 0.12)

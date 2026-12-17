@@ -275,7 +275,7 @@ Shader próprio sobre a tela toda: linhas de varredura leves, curvatura discreta
 
 Tudo original, sintetizado por `ferramentas/gerar_audio.py`, timbre de teclado e metais de TV dos anos 2000. Não imitar melodias de programas existentes.
 
-- **Trilhas em loop, sem emenda audível:** início (animada, só nos menus), fácil e médio, difícil, milhão. As das perguntas são calmas e mais baixas que a do menu; a tensão cresce até o milhão.
+- **Trilhas em loop, sem emenda audível:** início (animada, só nos menus), fácil, médio, difícil, milhão. As das perguntas são mais baixas que a do menu; cada nível liga mais camadas (pulso grave, metais, ostinato, batida de coração) e a tensão cresce até o milhão.
 - **Efeitos:** escolher, confirmar, acerto, erro, virar carta, votação, tique do tempo, tempo esgotado, subir na escada, mudar de nível, parar, prêmio máximo.
 - Dois volumes, em sliders nas Opções: Música e Efeitos. A trilha abaixa durante o suspense e as ajudas.
 - Nenhum efeito satura nem toca muito mais alto que os outros.
