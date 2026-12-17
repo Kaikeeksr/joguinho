@@ -44,7 +44,7 @@ func teste_bloqueio_na_20() -> void:
 
 
 func teste_ajudas_so_durante_a_pergunta() -> void:
-	var p := partida_ate(3, banco_sintetico(), rng(4))
+	var p := partida_ate(3, banco_sintetico(), rng(4), 45, Partida.NORMAL)
 	p.pedir_parada()
 	checar(not p.abrir_placas(), "sem ajuda durante a confirmação de parar")
 	p.cancelar_parada()

@@ -56,7 +56,7 @@ func teste_continuar_em_cada_estado() -> void:
 	_mesma_partida(p, r[1], "placas")
 
 	# confirmando parada
-	p = partida_ate(5, banco, rng(4))
+	p = partida_ate(5, banco, rng(4), 45, Partida.NORMAL)
 	p.pedir_parada()
 	r = _recarregar(p, pasta)
 	_mesma_partida(p, r[1], "confirmando parada")
@@ -72,7 +72,7 @@ func teste_continuar_em_cada_estado() -> void:
 	igual(r[1].numero, 7, "pergunta 7")
 
 	# fim: nada para continuar
-	p = partida_ate(3, banco, rng(6))
+	p = partida_ate(3, banco, rng(6), 45, Partida.NORMAL)
 	p.pedir_parada()
 	p.confirmar_parada()
 	r = _recarregar(p, pasta)
@@ -213,7 +213,7 @@ func teste_perfis() -> void:
 	var pasta := pasta("perfis")
 	var gerador := rng(15)
 	var bia := Perfil.criar("Bia", banco, gerador, pasta)
-	var ana := Perfil.criar("ana", banco, gerador, pasta)
+	var ana := Perfil.criar("ana", banco, gerador, pasta, 7)
 	checar(bia.id != ana.id, "ids diferentes")
 	var lista := Perfil.listar(pasta)
 	igual(lista.size(), 2, "dois perfis")
@@ -221,6 +221,7 @@ func teste_perfis() -> void:
 	ana.nome = "Carla"
 	ana.salvar(pasta)
 	igual(Perfil.carregar(ana.id, pasta).nome, "Carla", "renomear")
+	igual(Perfil.carregar(ana.id, pasta).avatar, 7, "avatar salvo")
 	Perfil.apagar(bia.id, pasta)
 	lista = Perfil.listar(pasta)
 	igual(lista.size(), 1, "apagar")
@@ -258,3 +259,11 @@ func teste_nova_partida_por_cima_conta_como_abandonada() -> void:
 	igual(perfil.assuntos_recentes[0], assuntos, "os assuntos certos")
 	checar(not assuntos.has(q.pergunta().get("assunto")), "primeiro sorteio já evita esses assuntos")
 	igual(perfil.partida_em_andamento.get("pergunta_id"), q.pergunta_id, "salva a nova")
+
+
+func teste_continuar_modo_normal() -> void:
+	var p := partida_ate(6, banco_sintetico(), rng(55), 45, Partida.NORMAL)
+	var q: Partida = _recarregar(p, pasta("normal"))[1]
+	igual(q.modo, Partida.NORMAL, "modo volta como normal")
+	igual(q.total(), 10, "continua com 10 perguntas")
+	igual(q.valendo(), 50000, "pergunta 6 do normal vale 50 mil")

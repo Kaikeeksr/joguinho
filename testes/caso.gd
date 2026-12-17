@@ -71,8 +71,8 @@ static func perfil_novo(banco: Banco, gerador: RandomNumberGenerator) -> Perfil:
 
 ## Avança uma partida nova até a pergunta `n`, acertando todas antes dela.
 static func partida_ate(n: int, banco: Banco, gerador: RandomNumberGenerator,
-		tempo: int = 45) -> Partida:
-	var partida := Partida.new(perfil_novo(banco, gerador), banco, gerador, tempo)
+		tempo: int = 45, modo: String = Partida.DIFICIL) -> Partida:
+	var partida := Partida.new(perfil_novo(banco, gerador), banco, gerador, tempo, modo)
 	partida.comecar()
 	while partida.numero < n:
 		partida.escolher(partida.indice_certa())

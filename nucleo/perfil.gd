@@ -6,9 +6,12 @@ extends RefCounted
 const VERSAO := 1
 const PASTA_PADRAO := "user://perfis"
 const MOTIVOS: Array[String] = ["errou", "tempo", "parou", "ganhou"]
+const AVATARES := 12
 
 var id: String = ""
 var nome: String = ""
+## 0 a AVATARES - 1
+var avatar: int = 0
 ## nível -> ids ainda não vistos, já embaralhados
 var filas: Dictionary = {}
 ## nível -> ids já mostrados, do mais antigo para o mais recente
@@ -28,6 +31,7 @@ func para_dict() -> Dictionary:
 		"versao": VERSAO,
 		"id": id,
 		"nome": nome,
+		"avatar": avatar,
 		"filas": filas,
 		"vistas": vistas,
 		"assuntos_recentes": assuntos_recentes,
@@ -41,6 +45,7 @@ static func de_dict(d: Dictionary) -> Perfil:
 	var p := Perfil.new()
 	p.id = str(d.get("id", ""))
 	p.nome = str(d.get("nome", ""))
+	p.avatar = clampi(int(d.get("avatar", 0)), 0, AVATARES - 1)
 	p.filas = d.get("filas", {})
 	p.vistas = d.get("vistas", {})
 	p.assuntos_recentes = d.get("assuntos_recentes", [])
@@ -55,6 +60,7 @@ static func de_dict(d: Dictionary) -> Perfil:
 	for item: Dictionary in d.get("partidas", []):
 		p.partidas.append({
 			"data": str(item.get("data", "")),
+			"modo": str(item.get("modo", "dificil")),
 			"pergunta": int(item.get("pergunta", 0)),
 			"valor": int(item.get("valor", 0)),
 			"motivo": str(item.get("motivo", "")),
@@ -71,8 +77,8 @@ func tem_partida_salva() -> bool:
 ## `estatisticas`: tema -> {respondidas, certas} desta partida.
 func registrar_partida(
 		data: String, pergunta: int, valor: int, motivo: String,
-		assuntos: Array, estatisticas: Dictionary) -> void:
-	partidas.append({"data": data, "pergunta": pergunta, "valor": valor, "motivo": motivo})
+		assuntos: Array, estatisticas: Dictionary, modo: String = "dificil") -> void:
+	partidas.append({"data": data, "modo": modo, "pergunta": pergunta, "valor": valor, "motivo": motivo})
 	for tema: String in estatisticas:
 		if not temas.has(tema):
 			temas[tema] = {"respondidas": 0, "certas": 0}
@@ -132,12 +138,13 @@ static func carregar(id_perfil: String, pasta: String = PASTA_PADRAO) -> Perfil:
 
 static func criar(
 		nome_perfil: String, banco: Banco, rng: RandomNumberGenerator,
-		pasta: String = PASTA_PADRAO) -> Perfil:
+		pasta: String = PASTA_PADRAO, p_avatar: int = 0) -> Perfil:
 	var p := Perfil.new()
 	p.id = "%d%04x" % [int(Time.get_unix_time_from_system()), rng.randi() & 0xffff]
 	while FileAccess.file_exists(caminho(pasta, p.id)):
 		p.id = "%d%04x" % [int(Time.get_unix_time_from_system()), rng.randi() & 0xffff]
 	p.nome = nome_perfil.strip_edges()
+	p.avatar = clampi(p_avatar, 0, AVATARES - 1)
 	Sorteio.sincronizar(p, banco, rng)
 	p.salvar(pasta)
 	return p

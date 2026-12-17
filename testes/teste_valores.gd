@@ -62,13 +62,13 @@ func teste_esgotar_tempo_em_cada_pergunta() -> void:
 
 func teste_parar_em_cada_pergunta() -> void:
 	var banco := banco_sintetico()
-	for n in range(1, 21):
-		var p := partida_ate(n, banco, rng(200 + n))
+	for n in range(1, 11):
+		var p := partida_ate(n, banco, rng(200 + n), 45, Partida.NORMAL)
 		if n == 1:
 			checar(not p.pode_parar(), "não pode parar na 1")
 			checar(not p.pedir_parada(), "pedir parada recusado na 1")
 			continue
-		igual(p.valor_parando(), _acumulado_antes(n), "valor mostrado ao parar na %d" % n)
+		igual(p.valor_parando(), Partida.premio(n - 1, Partida.NORMAL), "valor mostrado ao parar na %d" % n)
 		checar(p.pedir_parada(), "pedir parada na %d" % n)
 		igual(p.estado, Partida.CONFIRMANDO_PARADA, "confirmação de parada na %d" % n)
 		checar(p.cancelar_parada(), "cancelar parada na %d" % n)
@@ -76,11 +76,11 @@ func teste_parar_em_cada_pergunta() -> void:
 		p.pedir_parada()
 		checar(p.confirmar_parada(), "confirmar parada na %d" % n)
 		igual(p.motivo, "parou", "motivo parou na %d" % n)
-		igual(p.valor_final, _acumulado_antes(n), "valor ao parar na %d" % n)
+		igual(p.valor_final, Partida.premio(n - 1, Partida.NORMAL), "valor ao parar na %d" % n)
 
 
 func teste_tempo_corre_na_confirmacao_de_parar() -> void:
-	var p := partida_ate(3, banco_sintetico(), rng(7))
+	var p := partida_ate(3, banco_sintetico(), rng(7), 45, Partida.NORMAL)
 	p.iniciar_tempo()
 	p.pedir_parada()
 	p.avancar_tempo(46.0)
@@ -115,3 +115,40 @@ func teste_trocar_antes_de_confirmar() -> void:
 	p.revelar()
 	igual(p.estado, Partida.ACERTOU, "acertou")
 	igual(p.acumulado, 1000, "acumulado após a 1")
+
+
+func teste_modo_normal_escada() -> void:
+	var esperados := [1000, 3000, 5000, 10000, 30000, 50000, 100000, 250000, 500000, 1000000]
+	var niveis := ["facil", "facil", "facil", "facil", "medio", "medio", "medio",
+		"dificil", "dificil", "milhao"]
+	igual(Partida.total_de(Partida.NORMAL), 10, "normal tem 10 perguntas")
+	for n in range(1, 11):
+		igual(Partida.premio(n, Partida.NORMAL), esperados[n - 1], "prêmio normal %d" % n)
+		igual(Partida.nivel_da(n, Partida.NORMAL), niveis[n - 1], "nível normal %d" % n)
+
+
+func teste_modo_normal_errar_e_ganhar() -> void:
+	for n in range(1, 11):
+		var p := partida_ate(n, banco_sintetico(), rng(30 + n), 45, Partida.NORMAL)
+		igual(p.nivel(), Partida.nivel_da(n, Partida.NORMAL), "nível da partida normal %d" % n)
+		var acc := 0 if n == 1 else Partida.premio(n - 1, Partida.NORMAL)
+		p.escolher(letra_errada(p))
+		p.confirmar()
+		var esperado := 0 if n == 10 else acc / 2
+		igual(p.valor_final, esperado, "normal: errar na %d" % n)
+	var g := partida_ate(10, banco_sintetico(), rng(77), 45, Partida.NORMAL)
+	checar(g.ultima(), "a 10 é a última no normal")
+	g.escolher(g.indice_certa())
+	g.confirmar()
+	igual(g.valor_final, 1000000, "normal: acertar a 10 leva 1 milhão")
+	g.revelar()
+	igual(g.estado, Partida.FIM, "normal: acertar a 10 encerra")
+	igual(g.perfil.partidas[-1].get("modo", ""), Partida.NORMAL, "histórico guarda o modo")
+
+
+func teste_dificil_nao_tem_parar() -> void:
+	for n in [1, 2, 10, 20]:
+		var p := partida_ate(n, banco_sintetico(), rng(400 + n))
+		checar(not p.pode_parar(), "difícil: não pode parar na %d" % n)
+		checar(not p.pedir_parada(), "difícil: pedir parada recusado na %d" % n)
+		igual(p.estado, Partida.PERGUNTANDO, "difícil: segue perguntando na %d" % n)

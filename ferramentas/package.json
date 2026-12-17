@@ -1,0 +1,11 @@
+{
+  "name": "tudo-ou-metade-ferramentas",
+  "private": true,
+  "description": "Gera avatares (Open Peeps, CC0) e ícones das ajudas (Game-icons.net, CC BY 3.0).",
+  "scripts": { "recursos": "node gerar_recursos.js" },
+  "dependencies": {
+    "@dicebear/core": "9.4.3",
+    "@dicebear/collection": "9.4.3",
+    "@iconify-json/game-icons": "1.2.4"
+  }
+}

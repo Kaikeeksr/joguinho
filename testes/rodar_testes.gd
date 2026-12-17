@@ -18,7 +18,7 @@ func _initialize() -> void:
 	var inicio := Time.get_ticks_msec()
 	for caminho in ARQUIVOS:
 		var script: GDScript = load(caminho)
-		if script == null:
+		if script == null or not script.can_instantiate():
 			print("ERRO  não carregou %s" % caminho)
 			falharam += 1
 			continue

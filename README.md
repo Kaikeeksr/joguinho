@@ -14,3 +14,11 @@ godot --headless --path . --script res://testes/rodar_testes.gd
 ```
 
 O segundo comando termina com código 1 se algum teste falhar.
+
+## Avatares e ícones
+
+```sh
+cd ferramentas && npm install && npm run recursos
+```
+
+Gera `avatares/` e `icones/`. Créditos e licenças em `CREDITOS.md`.

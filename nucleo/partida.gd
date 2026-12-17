@@ -15,13 +15,31 @@ const ACERTOU := "acertou"
 const FIM := "fim"
 const ESTADOS: Array[String] = [PERGUNTANDO, AJUDA, CONFIRMANDO_PARADA, SUSPENSE, ACERTOU, FIM]
 
-const PREMIOS: Array[int] = [
-	1000, 2000, 3000, 4000, 5000, 10000,
-	20000, 30000, 40000, 50000, 100000, 150000, 200000,
-	250000, 300000, 400000, 500000, 600000, 800000,
-	1000000,
-]
-const ULTIMA := 20
+const NORMAL := "normal"
+const DIFICIL := "dificil"
+const MODOS: Array[String] = [NORMAL, DIFICIL]
+## Escada de cada modo: prêmio e nível de cada pergunta.
+const ESCADAS := {
+	NORMAL: {
+		"premios": [1000, 3000, 5000, 10000, 30000, 50000, 100000, 250000, 500000, 1000000],
+		"niveis": ["facil", "facil", "facil", "facil", "medio", "medio", "medio",
+			"dificil", "dificil", "milhao"],
+	},
+	DIFICIL: {
+		"premios": [
+			1000, 2000, 3000, 4000, 5000, 10000,
+			20000, 30000, 40000, 50000, 100000, 150000, 200000,
+			250000, 300000, 400000, 500000, 600000, 800000,
+			1000000,
+		],
+		"niveis": [
+			"facil", "facil", "facil", "facil", "facil", "facil",
+			"medio", "medio", "medio", "medio", "medio", "medio", "medio",
+			"dificil", "dificil", "dificil", "dificil", "dificil", "dificil",
+			"milhao",
+		],
+	},
+}
 const INTERVALO_SALVAR := 5.0
 
 var perfil: Perfil
@@ -30,6 +48,7 @@ var rng: RandomNumberGenerator
 ## Chamado sempre que o perfil precisa ir para o disco.
 var ao_salvar: Callable
 
+var modo: String = DIFICIL
 var estado: String = PERGUNTANDO
 var numero: int = 1
 var acumulado: int = 0
@@ -71,7 +90,8 @@ var regra_sorteio: int = 0
 
 
 func _init(p_perfil: Perfil, p_banco: Banco, p_rng: RandomNumberGenerator,
-		p_tempo_total: int = 45) -> void:
+		p_tempo_total: int = 45, p_modo: String = DIFICIL) -> void:
+	modo = p_modo if MODOS.has(p_modo) else DIFICIL
 	perfil = p_perfil
 	banco = p_banco
 	rng = p_rng
@@ -81,35 +101,41 @@ func _init(p_perfil: Perfil, p_banco: Banco, p_rng: RandomNumberGenerator,
 
 # --- Escada ---------------------------------------------------------------
 
-static func nivel_da(n: int) -> String:
-	if n <= 6:
-		return "facil"
-	if n <= 13:
-		return "medio"
-	if n <= 19:
-		return "dificil"
-	return "milhao"
+static func total_de(p_modo: String) -> int:
+	return (ESCADAS[p_modo]["premios"] as Array).size()
 
 
-static func premio(n: int) -> int:
-	return PREMIOS[clampi(n, 1, ULTIMA) - 1]
+static func nivel_da(n: int, p_modo: String = DIFICIL) -> String:
+	return ESCADAS[p_modo]["niveis"][clampi(n, 1, total_de(p_modo)) - 1]
+
+
+static func premio(n: int, p_modo: String = DIFICIL) -> int:
+	return ESCADAS[p_modo]["premios"][clampi(n, 1, total_de(p_modo)) - 1]
 
 
 ## Quanto se leva ao errar ou esgotar o tempo na pergunta `n`.
-static func valor_ao_errar(n: int, valor_acumulado: int) -> int:
-	if n >= ULTIMA:
+static func valor_ao_errar(n: int, valor_acumulado: int, p_modo: String = DIFICIL) -> int:
+	if n >= total_de(p_modo):
 		return 0
 	return floori(valor_acumulado / 2.0)
 
 
 # --- Consultas ------------------------------------------------------------
 
+func total() -> int:
+	return total_de(modo)
+
+
+func ultima() -> bool:
+	return numero >= total()
+
+
 func nivel() -> String:
-	return nivel_da(numero)
+	return nivel_da(numero, modo)
 
 
 func valendo() -> int:
-	return premio(numero)
+	return premio(numero, modo)
 
 
 func valor_parando() -> int:
@@ -117,7 +143,7 @@ func valor_parando() -> int:
 
 
 func valor_errando() -> int:
-	return valor_ao_errar(numero, acumulado)
+	return valor_ao_errar(numero, acumulado, modo)
 
 
 func pergunta() -> Dictionary:
@@ -139,11 +165,11 @@ func textos() -> Array:
 
 
 func pode_parar() -> bool:
-	return estado == PERGUNTANDO and numero >= 2
+	return modo == NORMAL and estado == PERGUNTANDO and numero >= 2
 
 
 func pode_usar(ajuda: String) -> bool:
-	return estado == PERGUNTANDO and numero < ULTIMA and int(ajudas.get(ajuda, 0)) > 0
+	return estado == PERGUNTANDO and not ultima() and int(ajudas.get(ajuda, 0)) > 0
 
 
 func terminou() -> bool:
@@ -177,11 +203,11 @@ func confirmar() -> bool:
 	resposta_certa = escolhida == indice_certa()
 	_contar_resposta(resposta_certa)
 	if resposta_certa:
-		acumulado = premio(numero)
-		if numero == ULTIMA:
+		acumulado = premio(numero, modo)
+		if ultima():
 			_registrar("ganhou", acumulado)
 	else:
-		_registrar("errou", valor_ao_errar(numero, acumulado))
+		_registrar("errou", valor_ao_errar(numero, acumulado, modo))
 	estado = SUSPENSE
 	_salvar()
 	return true
@@ -191,7 +217,7 @@ func confirmar() -> bool:
 func revelar() -> bool:
 	if estado != SUSPENSE:
 		return false
-	estado = ACERTOU if resposta_certa and numero < ULTIMA else FIM
+	estado = ACERTOU if resposta_certa and not ultima() else FIM
 	_salvar()
 	return true
 
@@ -323,7 +349,7 @@ func _esgotar() -> void:
 	resposta_certa = false
 	escolhida = -1
 	_contar_resposta(false)
-	_registrar("tempo", valor_ao_errar(numero, acumulado))
+	_registrar("tempo", valor_ao_errar(numero, acumulado, modo))
 	estado = FIM
 	_salvar()
 
@@ -383,7 +409,7 @@ func _registrar(p_motivo: String, valor: int) -> void:
 	motivo = p_motivo
 	valor_final = valor
 	registrada = true
-	perfil.registrar_partida(data, numero, valor, motivo, assuntos, estatisticas)
+	perfil.registrar_partida(data, numero, valor, motivo, assuntos, estatisticas, modo)
 
 
 func _salvar() -> void:
@@ -399,6 +425,7 @@ func _salvar() -> void:
 func para_dict() -> Dictionary:
 	return {
 		"versao": VERSAO,
+		"modo": modo,
 		"estado": estado,
 		"numero": numero,
 		"acumulado": acumulado,
@@ -435,9 +462,10 @@ static func de_dict(d: Dictionary, p_perfil: Perfil, p_banco: Banco,
 		return null
 	if not p_banco.tem(str(d.get("pergunta_id", ""))):
 		return null
-	var p := Partida.new(p_perfil, p_banco, p_rng, int(d.get("tempo_total", 45)))
+	var p := Partida.new(p_perfil, p_banco, p_rng, int(d.get("tempo_total", 45)),
+		str(d.get("modo", DIFICIL)))
 	p.estado = d["estado"]
-	p.numero = clampi(int(d.get("numero", 1)), 1, ULTIMA)
+	p.numero = clampi(int(d.get("numero", 1)), 1, total_de(p.modo))
 	p.acumulado = int(d.get("acumulado", 0))
 	p.pergunta_id = d["pergunta_id"]
 	p.ordem = _inteiros(d.get("ordem", [0, 1, 2, 3]))

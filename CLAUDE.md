@@ -1,6 +1,6 @@
 # Tudo ou Metade
 
-Jogo de perguntas para Windows, em Godot: 20 perguntas, escada até R$ 1 milhão, quatro ajudas. Quem erra leva metade do que juntou (daí o nome). Uso entre amigos, offline, em português do Brasil. Android e iOS podem vir depois: nada deve depender só do Windows sem necessidade.
+Jogo de perguntas para Windows, em Godot: modo normal (10 perguntas) ou difícil (20), escada até R$ 1 milhão, quatro ajudas. Quem erra leva metade do que juntou (daí o nome). Uso entre amigos, offline, em português do Brasil. Android e iOS podem vir depois: nada deve depender só do Windows sem necessidade.
 
 ## Como trabalhar
 
@@ -23,7 +23,16 @@ Jogo de perguntas para Windows, em Godot: 20 perguntas, escada até R$ 1 milhão
 
 ## Regras do jogo
 
-### Escada e parâmetros por nível
+### Modos e escadas
+
+| Modo | Perguntas | Prêmios (R$ mil) | Níveis |
+|---|---|---|---|
+| normal | 10 | 1, 3, 5, 10, 30, 50, 100, 250, 500, 1.000 | fácil 1–4, médio 5–7, difícil 8–9, milhão 10 |
+| difícil | 20 | tabela abaixo | tabela abaixo |
+
+Ajudas iguais nos dois modos. Parar só existe no normal. Abaixo, "pergunta 20" e "a 20" querem dizer a última do modo (10 no normal).
+
+### Escada e parâmetros por nível (modo difícil)
 
 | Nível | Nº | Prêmios (R$ mil) | Suspense | Placas: % na certa | Universitário acerta |
 |---|---|---|---|---|---|
@@ -38,7 +47,7 @@ Jogo de perguntas para Windows, em Godot: 20 perguntas, escada até R$ 1 milhão
 
 - **Acertar:** acumulado passa a ser o prêmio da pergunta. Acertar a 20: leva R$ 1 milhão.
 - **Errar ou esgotar o tempo** (tempo esgotado conta como erro): fim; leva `acumulado / 2`, arredondado para baixo. Na pergunta 20, leva 0.
-- **Parar:** leva o acumulado inteiro. Pede confirmação. Bloqueado na pergunta 1; vale na 20.
+- **Parar:** só no modo normal (o difícil não tem Parar). Leva o acumulado inteiro. Pede confirmação. Bloqueado na pergunta 1; vale na 10.
 - Responder tem dois passos: escolher e confirmar. Até confirmar, dá para trocar.
 
 ### Ajudas
@@ -145,9 +154,9 @@ sortear(nivel, partida):
 JSON em `user://`. Gravar em arquivo temporário e renomear, mantendo um `.bak`; se o principal estiver corrompido, usar o `.bak`. Todo arquivo tem campo `versao`.
 
 - `opcoes.json` (por computador): volumes de trilha e efeitos, tempo por pergunta, imagem de tubo, tela cheia, último perfil.
-- `perfis/<id>.json` (cada jogador é um perfil): nome, filas, vistas, assuntos recentes, partidas (histórico) e partida em andamento.
+- `perfis/<id>.json` (cada jogador é um perfil): nome, avatar (0–11), filas, vistas, assuntos recentes, partidas (histórico) e partida em andamento.
 
-**Histórico:** por partida, data, pergunta alcançada, valor levado e motivo do fim (errou, tempo, parou, ganhou). Por tema, respondidas e certas; puladas não contam no acerto; tempo esgotado conta como respondida e errada.
+**Histórico:** por partida, data, pergunta alcançada, valor levado e motivo do fim (errou, tempo, parou, ganhou) e modo. Por tema, respondidas e certas; puladas não contam no acerto; tempo esgotado conta como respondida e errada.
 
 **Partida abandonada por Nova partida:** não entra no histórico nem nas estatísticas. As perguntas continuam vistas e os assuntos entram nos recentes. Se o resultado já estava gravado (suspense), continua valendo.
 
@@ -155,8 +164,8 @@ JSON em `user://`. Gravar em arquivo temporário e renomear, mantendo um `.bak`;
 
 ## Telas
 
-1. **Início:** nome do jogo, perfil atual, Continuar (só com partida salva), Nova partida, Histórico, Opções, Sair. Nova partida com outra em andamento pede confirmação.
-2. **Perfis:** escolher, criar, renomear, apagar com confirmação. Aparece sozinha na primeira vez.
+1. **Início:** nome do jogo, perfil atual (avatar e nome), Continuar (só com partida salva), Nova partida (escolhe o modo: Normal ou Difícil), Histórico, Opções, Sair. Nova partida com outra em andamento pede confirmação.
+2. **Perfis:** escolher, criar (com nome e avatar), renomear, trocar avatar, apagar com confirmação. Aparece sozinha na primeira vez.
 3. **Jogo** (abaixo).
 4. **Escada:** entre uma pergunta e outra e também antes da pergunta 1, com subida animada. Avança com clique ou tecla. Depois da 20 vai direto ao resultado.
 5. **Resultado:** valor levado em destaque, o que aconteceu, resposta certa com explicação, Jogar de novo e Início.
@@ -166,22 +175,29 @@ JSON em `user://`. Gravar em arquivo temporário e renomear, mantendo um `.bak`;
 ### Tela do jogo
 
 ```text
- Valendo R$ 50 mil                                         32
+ Valendo R$ 50 mil                                        [32]
+ ▬▬▬▬▬▬▬▬▬▬■▬▬▬▬▬▬▬▬▬
+ R$ 1 mil            Pergunta 10 de 20            R$ 1 milhão
 
  Qual é a pergunta que aparece
  aqui, grande, alinhada à esquerda?
 
- [ A  Alternativa            ]   [ B  Alternativa            ]
- [ C  Alternativa            ]   [ D  Alternativa            ]
+ [A] Alternativa
+ [B] Alternativa
+ [C] Alternativa
+ [D] Alternativa                        [Confirmar]
 
- Pular 3   Cartas   Placas   Universitários              Parar
+ [>> Pular 3] [Cartas] [Placas] [Universitários]          [Parar]
 ```
 
-- Só isso. Sem tema, contador de perguntas do banco ou escada completa.
+- Só isso. Sem tema nem contador de perguntas do banco.
+- **Escadinha:** barra fina de 20 blocos sob o valor. Passadas em branco, atual em amarelo e mais alta, futuras em tinta com filete da cor do nível. Embaixo: "R$ 1 mil", "Pergunta N de 20", "R$ 1 milhão".
+- **Alternativas:** quatro faixas empilhadas, largura ~740, altura 60, letra num quadrado (branco com letra tinta; na escolhida, tinta com letra amarela).
+- **Confirmar:** aparece após escolher, com a altura das faixas, alinhado à última.
+- **Ajudas:** botões tinta com ícone (`icones/`, do Game-icons.net) e texto. Parar em botão branco à direita (só no modo normal; no difícil o botão não aparece).
 - Mouse ou foco em Parar: mostra quanto leva parando e errando.
-- Escolhida uma alternativa, aparece o botão Confirmar.
 - Após acerto, a explicação aparece no lugar das ajudas, com o botão Próxima pergunta.
-- Painéis das ajudas ocupam o espaço das ajudas ou abrem sobre a tela, sem empurrar a pergunta.
+- **Painéis das ajudas:** coluna tinta à direita (~340 px), sobre a tela, sem cobrir nem empurrar pergunta e alternativas; botão Voltar. Cartas: quatro cartas viradas, a escolhida gira e mostra o valor. Placas: barras que sobem juntas, com %. Universitários: três palpites que entram um de cada vez.
 
 ### Controles
 
@@ -191,16 +207,24 @@ Mouse e teclado em tudo. `1`–`4` ou `A`–`D` escolhem, `Enter` confirma e ava
 
 Referência: programa de auditório brasileiro dos anos 2000. Cor chapada, letra grossa, transição rápida. Parecer vinheta de TV, não aplicativo.
 
-**Ideia central:** uma cor toma a tela inteira e muda quando o jogador sobe de nível. É o único elemento chamativo; o resto fica quieto.
+**Ideia central:** uma cor toma a tela inteira e muda quando o jogador sobe de nível. É o único elemento chamativo; o resto fica quieto. Paleta "Fliperama", escolhida na fase 2:
 
 | Momento | Fundo | Texto |
 |---|---|---|
-| Início, menus e fácil | `#0A7A4C` verde | `#FFFFFF` |
-| Médio | `#BF4408` laranja queimado | `#FFFFFF` |
-| Difícil | `#A50F3B` carmim | `#FFFFFF` |
-| Milhão | `#FFC914` amarelo | `#1C1320` |
+| Início, menus e fácil | `#00705F` verde-água | `#FFFFFF` |
+| Médio | `#B4380F` laranja | `#FFFFFF` |
+| Difícil | `#4B1A7A` roxo | `#FFFFFF` |
+| Milhão | `#FFD23F` amarelo | `#1C1320` |
 
-Apoio: tinta `#1C1320` e branco. O amarelo `#FFC914` só aparece na escolha do jogador, em dinheiro e no nível milhão.
+Apoio: tinta `#1C1320` e branco. O amarelo `#FFD23F` só aparece na escolha do jogador, em dinheiro e no nível milhão.
+
+**Textura:** linhas de varredura horizontais sobre o fundo (3 px de preto a 10%, a cada 7 px), chapadas, sem degradê.
+
+**Recorte:** blocos, botões e cronômetro têm sombra dura deslocada (6 px, 6 px, preto a 45%, sem desfoque). Nada de sombra suave.
+
+**Início:** tela cortada na diagonal: lado esquerdo na cor do nível com o nome do jogo empilhado ("Tudo" / "ou" em amarelo / "Metade", Bowlby One, sombra dura tinta); lado direito tinta com o menu em lista. Perfil (avatar e nome) e "Trocar perfil" no canto superior esquerdo.
+
+**Avatares:** 12 do Open Peeps (CC0), em `avatares/`, sobre quadrado nas cores da paleta, com sombra dura.
 
 | Alternativa | Aparência |
 |---|---|
@@ -220,10 +244,10 @@ Certo e errado nunca dependem só da cor.
 
 - Emoji, em qualquer lugar.
 - Preencher espaço vazio. Margem externa mínima de 64 px, espaço generoso entre blocos; sobrou espaço, ele fica.
-- Gradientes, brilhos, vidro fosco, sombras suaves, partículas de enfeite.
+- Gradientes, brilhos, vidro fosco, sombras suaves, partículas de enfeite (a textura de varredura e a sombra dura são as únicas exceções de superfície).
 - Cartões arredondados em tudo: cantos retos ou quase.
 - Frases de efeito, textos motivacionais, rótulos em maiúsculas espaçadas.
-- Ícones de biblioteca ao lado dos botões: o texto basta.
+- Ícones fora das ajudas. Formas simples podemos desenhar; ícones e ilustrações complexos vêm de bancos livres (CC0, CC BY, MIT, OFL), com crédito em `CREDITOS.md`.
 - Animação em tudo ao mesmo tempo.
 
 Textos curtos e diretos: "Nova partida", "Você leva R$ 25 mil", "O tempo acabou".
@@ -237,6 +261,7 @@ Textos curtos e diretos: "Nova partida", "Você leva R$ 25 mil", "O tempo acabou
 | Acerto | Corte seco para o bloco branco, valor sobe |
 | Erro | Corte seco, trilha interrompida, a certa aparece meio segundo depois |
 | Mudança de nível | A cor nova varre a tela na diagonal |
+| Ajudas | Painel entra deslizando (0,25 s); carta gira ao virar; barras das placas sobem juntas; palpites entram um a um |
 | R$ 1 milhão | Única comemoração grande: confete em blocos de cor chapada |
 
 Clique ou `Enter` acelera qualquer animação, menos o suspense. Nada pisca mais de três vezes por segundo.
@@ -262,7 +287,8 @@ fontes/  audio/  shaders/
 nucleo/        regras puras, sem nós de cena
   partida.gd  ajudas.gd  sorteio.gd  banco.gd  perfil.gd  arquivo.gd  opcoes.gd
 telas/         uma cena e um script por tela
-componentes/   alternativa, botao, cronometro, escada
+componentes/   alternativa, botao, cronometro, escada, escadinha, avatar
+avatares/  icones/   gerados por ferramentas/gerar_recursos.js (npm run recursos)
 tema/          cores, fontes e estilos em um lugar só
 testes/
 ferramentas/   validar_banco.py  gerar_audio.py
