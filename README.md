@@ -1,0 +1,16 @@
+# Tudo ou Metade
+
+Jogo de perguntas para Windows, feito em Godot. A especificação completa está em `CLAUDE.md`.
+
+## Versão da Godot
+
+Godot **4.8-stable** (padrão, sem .NET).
+
+## Testes
+
+```sh
+godot --headless --path . --import
+godot --headless --path . --script res://testes/rodar_testes.gd
+```
+
+O segundo comando termina com código 1 se algum teste falhar.
