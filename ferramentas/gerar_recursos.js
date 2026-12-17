@@ -42,8 +42,8 @@ for (let v = 0; v < 2; v++) {
   });
 }
 
-// Ícones de Cartas, Placas e Universitários: Game-icons.net (Lorc, Delapouite e colaboradores, CC BY 3.0). Brancos, para botões tinta.
-const ICONES = { cartas: "card-random", placas: "vote", universitarios: "graduate-cap" };
+// Ícones de Cartas e Universitários: Game-icons.net (Lorc, Delapouite e colaboradores, CC BY 3.0). Brancos, para botões tinta.
+const ICONES = { cartas: "card-random", universitarios: "graduate-cap" };
 fs.mkdirSync(path.join(raiz, "icones"), { recursive: true });
 for (const [nome, id] of Object.entries(ICONES)) {
   const i = gameIcons.icons[id];
@@ -56,4 +56,7 @@ for (const [nome, id] of Object.entries(ICONES)) {
 fs.writeFileSync(path.join(raiz, "icones", "pular.svg"),
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="64" height="64" fill="#FFFFFF">' +
   '<path d="M3 4h4l7 8-7 8H3l7-8z"/><path d="M11 4h4l7 8-7 8h-4l7-8z"/></svg>\n');
+// Placas: desenho nosso (plateia levantando três placas).
+fs.writeFileSync(path.join(raiz, "icones", "placas.svg"),
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="64" height="64" fill="#FFFFFF" fill-rule="evenodd"><g transform="rotate(-14 4.5 14)"><path d="M.6 7.4h7.2v5.6H.6zM2.2 9.6h4v1.2h-4z"/><rect x="3.4" y="13" width="1.6" height="6"/></g><g transform="rotate(14 19.5 14)"><path d="M16.2 7.4h7.2v5.6h-7.2zM17.8 9.6h4v1.2h-4z"/><rect x="19" y="13" width="1.6" height="6"/></g><path d="M7.4 .8h9.2v8.4H7.4zM9 5.3l1.5-1.5 1.4 1.4 3-3 1.5 1.5-4.5 4.5z"/><rect x="11.1" y="9.2" width="1.8" height="8.6"/><path d="M1.6 23.4v-2.1c0-1.5 1.5-2.5 3-2.5s3 1 3 2.5v2.1zM8.8 23.4v-2.6c0-1.7 1.5-2.8 3.2-2.8s3.2 1.1 3.2 2.8v2.6zM16.4 23.4v-2.1c0-1.5 1.5-2.5 3-2.5s3 1 3 2.5v2.1z"/></svg>\n');
 console.log(n + " avatares e 4 ícones gerados.");

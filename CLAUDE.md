@@ -194,7 +194,7 @@ JSON em `user://`. Gravar em arquivo temporário e renomear, mantendo um `.bak`;
 - **Escadinha:** barra fina de 20 blocos sob o valor. Passadas em branco, atual em amarelo e mais alta, futuras em tinta com filete da cor do nível. Embaixo: "R$ 1 mil", "Pergunta N de 20", "R$ 1 milhão".
 - **Alternativas:** quatro faixas empilhadas, largura ~740, altura 60, letra num quadrado (branco com letra tinta; na escolhida, tinta com letra amarela).
 - **Confirmar:** aparece após escolher, com a altura das faixas, alinhado à última.
-- **Ajudas:** botões tinta com ícone (`icones/`: Pular desenhado por nós; Cartas, Placas e Universitários do Game-icons.net) e texto. Parar em botão branco à direita (só no modo normal; no difícil o botão não aparece).
+- **Ajudas:** botões tinta com ícone (`icones/`: Pular e Placas desenhados por nós; Cartas e Universitários do Game-icons.net) e texto. Parar em botão branco à direita (só no modo normal; no difícil o botão não aparece).
 - Mouse ou foco em Parar: mostra quanto leva parando e errando.
 - Após acerto, a explicação aparece no lugar das ajudas, com o botão Próxima pergunta.
 - **Painéis das ajudas:** coluna tinta à direita (~340 px), sobre a tela, sem cobrir nem empurrar pergunta e alternativas; botão Voltar. Cartas: quatro cartas viradas, a escolhida gira e mostra o valor. Placas: barras que sobem juntas, com %. Universitários: três palpites que entram um de cada vez.
