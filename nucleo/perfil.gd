@@ -6,7 +6,7 @@ extends RefCounted
 const VERSAO := 1
 const PASTA_PADRAO := "user://perfis"
 const MOTIVOS: Array[String] = ["errou", "tempo", "parou", "ganhou"]
-const AVATARES := 12
+const AVATARES := 96
 
 var id: String = ""
 var nome: String = ""

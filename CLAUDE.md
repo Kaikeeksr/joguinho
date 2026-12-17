@@ -154,7 +154,7 @@ sortear(nivel, partida):
 JSON em `user://`. Gravar em arquivo temporário e renomear, mantendo um `.bak`; se o principal estiver corrompido, usar o `.bak`. Todo arquivo tem campo `versao`.
 
 - `opcoes.json` (por computador): volumes de trilha e efeitos, tempo por pergunta, imagem de tubo, tela cheia, último perfil.
-- `perfis/<id>.json` (cada jogador é um perfil): nome, avatar (0–11), filas, vistas, assuntos recentes, partidas (histórico) e partida em andamento.
+- `perfis/<id>.json` (cada jogador é um perfil): nome, avatar (0–95), filas, vistas, assuntos recentes, partidas (histórico) e partida em andamento.
 
 **Histórico:** por partida, data, pergunta alcançada, valor levado e motivo do fim (errou, tempo, parou, ganhou) e modo. Por tema, respondidas e certas; puladas não contam no acerto; tempo esgotado conta como respondida e errada.
 
@@ -165,7 +165,7 @@ JSON em `user://`. Gravar em arquivo temporário e renomear, mantendo um `.bak`;
 ## Telas
 
 1. **Início:** nome do jogo, perfil atual (avatar e nome), Continuar (só com partida salva), Nova partida (escolhe o modo: Normal ou Difícil), Histórico, Opções, Sair. Nova partida com outra em andamento pede confirmação.
-2. **Perfis:** escolher, criar (com nome e avatar), renomear, trocar avatar, apagar com confirmação. Aparece sozinha na primeira vez.
+2. **Perfis:** escolher, criar (com nome e avatar, numa grade com rolagem), renomear, trocar avatar, apagar com confirmação. Aparece sozinha na primeira vez.
 3. **Jogo** (abaixo).
 4. **Escada:** entre uma pergunta e outra e também antes da pergunta 1, com subida animada. Avança com clique ou tecla. Depois da 20 vai direto ao resultado.
 5. **Resultado:** valor levado em destaque, o que aconteceu, resposta certa com explicação, Jogar de novo e Início.
@@ -224,7 +224,7 @@ Apoio: tinta `#1C1320` e branco. O amarelo `#FFD23F` só aparece na escolha do j
 
 **Início:** tela cortada na diagonal: lado esquerdo na cor do nível com o nome do jogo empilhado ("Tudo" / "ou" em amarelo / "Metade", Bowlby One, sombra dura tinta); lado direito tinta com o menu em lista. Perfil (avatar e nome) e "Trocar perfil" no canto superior esquerdo.
 
-**Avatares:** 12 do Open Peeps (CC0), em `avatares/`, sobre quadrado nas cores da paleta, com sombra dura.
+**Avatares:** 96 do Open Peeps (CC0), em `avatares/` (48 cabelos x 2 variações), sobre quadrado nas cores da paleta, com sombra dura. Na tela de Perfis, escolhidos numa grade com rolagem.
 
 | Alternativa | Aparência |
 |---|---|
