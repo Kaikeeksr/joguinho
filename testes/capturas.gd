@@ -7,6 +7,7 @@ var principal: Principal
 
 
 func _initialize() -> void:
+	OS.low_processor_usage_mode = false  # as capturas precisam de quadros contínuos
 	var args := OS.get_cmdline_user_args()
 	if args.size() > 0:
 		pasta = args[0]
@@ -134,7 +135,66 @@ func _rodar() -> void:
 	await _foto("24-perfis-lista")
 	(_tela() as TelaPerfis)._formulario(null)
 	await _foto("25-novo-perfil")
+	await _fluxos()
 	quit()
+
+
+## Fluxos que já deram bug: confere o estado e falha com mensagem clara.
+func _fluxos() -> void:
+	principal.usar_perfil(Perfil.listar()[0])
+	principal.nova_partida(Partida.DIFICIL)
+	principal.sair_da_escada(1)
+	await create_timer(1.0).timeout
+	var jogo: TelaJogo = _tela()
+	# Pular não pode deixar as outras ajudas desligadas depois da entrada.
+	jogo._usar_ajuda("pular")
+	await create_timer(1.0).timeout
+	_conferir(not jogo._botoes_ajuda["cartas"].disabled, "ajudas ligadas depois de Pular")
+	# Escolha sem confirmar: o tempo gravado ao sair é o de agora e o Confirmar volta.
+	jogo._escolher(1)
+	await create_timer(1.5).timeout
+	jogo._abrir_menu()
+	_conferir(not jogo._pergunta.visible and not jogo._faixas[0].visible, "pausa esconde a pergunta")
+	_conferir(is_equal_approx(float(principal.perfil.partida_em_andamento["tempo_restante"]),
+		principal.partida.tempo_restante), "pausa grava o tempo de agora")
+	principal.ir_inicio()
+	await create_timer(0.2).timeout
+	principal.continuar_partida()
+	await create_timer(1.2).timeout
+	jogo = _tela()
+	_conferir(jogo._confirmar.visible, "Confirmar visível ao continuar com escolha")
+	# Cartas ainda não viradas: Esc abre o menu; fechar volta o foco ao painel.
+	jogo._usar_ajuda("cartas")
+	await create_timer(0.4).timeout
+	jogo._esc()
+	_conferir(jogo._menu != null, "Esc nas cartas fechadas abre o menu")
+	await _foto("26-pausa-nas-cartas", 0.3)
+	jogo._esc()
+	await create_timer(0.1).timeout
+	_conferir(jogo._menu == null and jogo._painel.visible, "fechar o menu volta às cartas")
+	_conferir(jogo._painel.is_ancestor_of(root.gui_get_focus_owner()), "foco no painel das cartas")
+	# Voltar da ajuda durante o giro da carta não reabre o painel.
+	jogo._virar_carta(0, Button.new())
+	jogo._voltar_da_ajuda()
+	await create_timer(0.5).timeout
+	_conferir(not jogo._painel.visible and principal.partida.estado == Partida.PERGUNTANDO,
+		"painel fechado depois do giro")
+	# Apagar o perfil atual não deixa partida solta.
+	var id := principal.perfil.id
+	principal.ir_perfis()
+	await create_timer(0.1).timeout
+	var tela_perfis: TelaPerfis = _tela()
+	tela_perfis._confirmar_apagar(principal.perfil)
+	for b: Button in tela_perfis.find_children("*", "Button", true, false):
+		if b.text == "Apagar":
+			b.pressed.emit()
+	principal.salvar_perfil()
+	_conferir(principal.partida == null and Perfil.carregar(id) == null,
+		"perfil atual apagado continua apagado")
+
+
+func _conferir(ok: bool, o_que: String) -> void:
+	print(("ok    " if ok else "FALHOU ") + o_que)
 
 
 ## Troca a pergunta atual pela mais longa do nível (para conferir o encaixe).

@@ -16,7 +16,8 @@ Jogo de perguntas para Windows, em Godot: modo normal (10 perguntas) ou difícil
 ## Decisões técnicas
 
 - Godot 4.8-stable, sem .NET (versão fixada no README). GDScript com tipos estáticos.
-- Entrega: um `.exe` único, 64 bits, com o PCK embutido.
+- Renderizador `gl_compatibility` e `low_processor_mode` ligado (`project.godot`).
+- Entrega: um `.exe` único, 64 bits, com o PCK embutido. `export_presets.cfg`: preset "Windows" (→ `exportar/TudoOuMetade.exe`) e "Linux (conferência)". Comandos no README.
 - Sem internet: nada de backend, conta ou telemetria.
 - Nome, visual e sons próprios. Não usar nome, logo, áudio, vinhetas, bordões ou imagens de programas de TV.
 - Repositório `Kaikeeksr/joguinho`, privado, com commits por fase.
@@ -286,12 +287,14 @@ dados/perguntas.json
 fontes/  audio/  shaders/
 nucleo/        regras puras, sem nós de cena
   partida.gd  ajudas.gd  sorteio.gd  banco.gd  perfil.gd  arquivo.gd  opcoes.gd
-telas/         uma cena e um script por tela
-componentes/   alternativa, botao, cronometro, escada, escadinha, avatar
+telas/         principal.tscn (cena principal; principal.gd troca as telas)
+               e um script por tela (tela_*.gd), que monta a tela em código
+componentes/   fundo, alternativa, escadinha, avatar
 avatares/  icones/   gerados por ferramentas/gerar_recursos.js (npm run recursos)
-tema/          cores, fontes e estilos em um lugar só
-testes/
-ferramentas/   validar_banco.py  gerar_audio.py
+tema/tema.gd   cores, fontes e estilos em um lugar só
+testes/        rodar_testes.gd, teste_*.gd, capturas.gd
+ferramentas/   gerar_recursos.js; a criar: validar_banco.py, gerar_audio.py
+exportar/      saída da exportação
 ```
 
 - `nucleo/` não conhece telas. As telas leem o estado e reagem a sinais.
@@ -309,7 +312,7 @@ Por linha de comando, com `godot --headless`. Cobrir no mínimo:
 - arquivo corrompido recuperado pelo `.bak`;
 - banco atualizado sem perder histórico.
 
-Conferir também por captura de tela, com a pergunta e as alternativas mais longas do banco, em 1280 x 720, 1920 x 1080 e 1366 x 768.
+Conferir também por captura de tela, com a pergunta e as alternativas mais longas do banco, em 1280 x 720, 1920 x 1080 e 1366 x 768. `testes/capturas.gd` joga uma partida por script e salva PNGs (comando no README).
 
 ## Fases
 
@@ -319,3 +322,12 @@ Conferir também por captura de tela, com a pergunta e as alternativas mais long
 4. **Som.**
 5. **Banco:** preencher `assunto` nas 616, criar o validador e chegar a 1.000 em lotes.
 6. **Entrega:** gerar o `.exe`, testar em Windows de verdade e escrever README curto, com a versão da Godot e como gerar de novo. O `.exe` não terá assinatura digital: explicar no README que o Windows pode mostrar o aviso do SmartScreen na primeira vez.
+
+## Estado atual
+
+Demo jogável com todas as telas. Ainda falta:
+
+- som (fase 4);
+- imagem de tubo (shader);
+- clique ou `Enter` acelerando as animações;
+- volumes e imagem de tubo na tela de Opções (hoje: só tempo e tela cheia).

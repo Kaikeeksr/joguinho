@@ -34,6 +34,8 @@ var _avancar: Button
 var _painel: PanelContainer
 var _painel_conteudo: VBoxContainer
 var _menu: Control
+## Nós escondidos pelo menu de pausa, para mostrar de novo ao fechar.
+var _escondidos: Array[Control] = []
 
 var _ocupado := false  # animação de entrada ou suspense em andamento
 var _ultimo_segundo := -1
@@ -234,7 +236,13 @@ func _mostrar_pergunta(animar: bool) -> void:
 func _fim_da_entrada() -> void:
 	_ocupado = false
 	partida.iniciar_tempo()
-	_focar_primeira()
+	_atualizar_ajudas()
+	if partida.estado == Partida.PERGUNTANDO and partida.escolhida >= 0:
+		# Partida retomada com uma escolha ainda não confirmada.
+		_confirmar.visible = true
+		_confirmar.grab_focus()
+	else:
+		_focar_primeira()
 
 
 func _focar_primeira() -> void:
@@ -288,11 +296,11 @@ func _atualizar_cronometro() -> void:
 	if partida.tempo_total <= 0:
 		return
 	var s := ceili(partida.tempo_restante)
-	_cronometro_texto.text = str(s)
 	var final := s <= 10 and partida.tempo_rodando
-	_cronometro_texto.add_theme_color_override("font_color", Tema.AMARELO if final else Tema.BRANCO)
 	if s != _ultimo_segundo:
 		_ultimo_segundo = s
+		_cronometro_texto.text = str(s)
+		_cronometro_texto.add_theme_color_override("font_color", Tema.AMARELO if final else Tema.BRANCO)
 		if final:
 			_cronometro.scale = Vector2(1.25, 1.25)
 			create_tween().tween_property(_cronometro, "scale", Vector2(1.12, 1.12), 0.3)
@@ -473,6 +481,13 @@ func _fechar_painel() -> void:
 	_painel.visible = false
 
 
+func _focar_painel() -> void:
+	for b in _painel.find_children("*", "Button", true, false):
+		if not (b as Button).disabled:
+			(b as Button).grab_focus()
+			return
+
+
 func _botao_voltar(acao: Callable) -> Button:
 	var b := Tema.botao("Voltar", "branco")
 	b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
@@ -542,7 +557,10 @@ func _virar_carta(i: int, b: Button) -> void:
 	t.tween_callback(func() -> void:
 		_atualizar_faixas())
 	t.tween_property(b, "scale:x", 1.0, 0.15)
-	t.tween_callback(_painel_cartas)
+	t.tween_callback(func() -> void:
+		# Se o jogador já voltou da ajuda durante o giro, o painel fica fechado.
+		if partida.estado == Partida.AJUDA:
+			_painel_cartas())
 
 
 func _painel_placas(animar: bool) -> void:
@@ -643,7 +661,9 @@ func _cancelar_parada() -> void:
 		_atualizar_ajudas()
 		if partida.escolhida >= 0:
 			_confirmar.visible = true
-		_focar_primeira()
+			_confirmar.grab_focus()
+		else:
+			_focar_primeira()
 
 
 # --- Teclado e menu -------------------------------------------------------
@@ -686,7 +706,9 @@ func _esc() -> void:
 		return
 	if partida.estado == Partida.SUSPENSE or _ocupado:
 		return
-	if partida.estado == Partida.AJUDA:
+	# Cartas ainda não viradas não têm Voltar: aí o Esc abre o menu.
+	if partida.estado == Partida.AJUDA \
+			and not (partida.ajuda_atual == "cartas" and partida.carta_virada < 0):
 		_voltar_da_ajuda()
 		return
 	if partida.estado == Partida.CONFIRMANDO_PARADA:
@@ -715,8 +737,11 @@ func _abrir_menu() -> void:
 	var opcoes := Tema.botao("Opções", "tinta", Tema.TAM_ALTERNATIVA)
 	opcoes.add_theme_stylebox_override("normal", Tema.caixa(Tema.TINTA, false, Tema.BRANCO, 3, 20, 12))
 	opcoes.pressed.connect(func() -> void:
+		# O menu some enquanto as opções estão abertas, para o foco não chegar nele.
+		_menu.visible = false
 		principal.abrir_opcoes_sobre(func() -> void:
 			if is_inside_tree() and _menu != null:
+				_menu.visible = true
 				continuar.grab_focus()))
 	caixa.add_child(opcoes)
 	var inicio := Tema.botao("Voltar ao início", "tinta", Tema.TAM_ALTERNATIVA)
@@ -725,6 +750,12 @@ func _abrir_menu() -> void:
 		principal.salvar_perfil()
 		principal.ir_inicio())
 	caixa.add_child(inicio)
+	# A pausa esconde a pergunta; escondida, ela também não recebe foco nem clique.
+	_escondidos.clear()
+	for c in get_children():
+		if c is Control and (c as Control).visible:
+			(c as Control).visible = false
+			_escondidos.append(c)
 	add_child(_menu)
 	continuar.grab_focus()
 
@@ -733,7 +764,12 @@ func _fechar_menu() -> void:
 	if _menu != null:
 		_menu.queue_free()
 		_menu = null
-	if _confirmar.visible:
+	for c in _escondidos:
+		c.visible = true
+	_escondidos.clear()
+	if partida.estado == Partida.AJUDA:
+		_focar_painel()
+	elif _confirmar.visible:
 		_confirmar.grab_focus()
 	elif _rodape.visible:
 		_avancar.grab_focus()

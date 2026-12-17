@@ -111,12 +111,17 @@ func draw_rect_em(r: Rect2, cor: Color) -> void:
 
 
 func _gui_input(evento: InputEvent) -> void:
-	if evento is InputEventMouseButton and evento.pressed:
+	# Só o clique avança; a roda do mouse não.
+	if evento is InputEventMouseButton and evento.pressed \
+			and (evento as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
 		_seguir()
 
 
 func _unhandled_key_input(evento: InputEvent) -> void:
 	if not evento.is_pressed() or evento.is_echo():
+		return
+	# Teclas modificadoras sozinhas (Alt+Tab, por exemplo) não avançam.
+	if (evento as InputEventKey).keycode in [KEY_SHIFT, KEY_CTRL, KEY_ALT, KEY_META]:
 		return
 	if evento.is_action("ui_cancel"):
 		get_viewport().set_input_as_handled()

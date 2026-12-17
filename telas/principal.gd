@@ -84,8 +84,15 @@ func partida_salva() -> Partida:
 
 
 func salvar_perfil() -> void:
-	if perfil != null:
-		perfil.salvar()
+	if perfil == null:
+		return
+	# O tempo restante só vai para o perfil a cada 5 s; ao pausar, sair ou fechar,
+	# grava o valor de agora. Partida ainda não começada (escada da 1) ou já
+	# terminada não mexe na salva.
+	if partida != null and partida.perfil == perfil and not partida.ids.is_empty() \
+			and not partida.terminou():
+		perfil.partida_em_andamento = partida.para_dict()
+	perfil.salvar()
 
 
 # --- Navegação ------------------------------------------------------------

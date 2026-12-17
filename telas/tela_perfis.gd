@@ -96,6 +96,7 @@ func _confirmar_apagar(p: Perfil) -> void:
 		Perfil.apagar(p.id)
 		if principal.perfil != null and principal.perfil.id == p.id:
 			principal.perfil = null
+			principal.partida = null
 			principal.opcoes.ultimo_perfil = ""
 			principal.opcoes.salvar()
 		_voltar_lista())
