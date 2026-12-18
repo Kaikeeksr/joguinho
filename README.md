@@ -4,7 +4,7 @@ Jogo de perguntas para jogar entre amigos no Windows, feito em Godot. São dois 
 
 ## Baixar a demo
 
-Baixe `TudoOuMetade-demo.zip` na página [Releases](https://github.com/Kaikeeksr/joguinho/releases/latest), descompacte e abra `TudoOuMetade.exe`. Não precisa instalar nada.
+Baixe [`demo/TudoOuMetade-demo.zip`](demo/TudoOuMetade-demo.zip) (botão "Download raw"), descompacte e abra `TudoOuMetade.exe`. Não precisa instalar nada.
 
 O `.exe` não tem assinatura digital. Por isso, na primeira vez o Windows pode mostrar o aviso do SmartScreen: clique em "Mais informações" e depois em "Executar assim mesmo".
 
@@ -65,4 +65,4 @@ godot --headless --path . --export-release "Windows" exportar/TudoOuMetade.exe
 
 Sai um `.exe` único de 64 bits, com o PCK embutido. Há também o preset "Linux (conferência)".
 
-Para publicar uma nova demo, compacte o `.exe` num zip e anexe-o a uma release no GitHub.
+Para atualizar a demo, compacte o `.exe` em `demo/TudoOuMetade-demo.zip`.
