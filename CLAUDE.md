@@ -76,7 +76,7 @@ Nenhuma vale na pergunta 20.
 
 ## Banco de perguntas
 
-`dados/perguntas.json`. Hoje tem 616 perguntas.
+`dados/perguntas.json`: 1.000 perguntas (primeira versão), 125 por tema.
 
 ```json
 {"id": "FAC-ESP-001", "nivel": "facil", "tema": "esporte", "assunto": "volei-regras",
@@ -86,19 +86,19 @@ Nenhuma vale na pergunta 20.
 
 - `id`: `NÍVEL-TEMA-NNN`. Nunca muda nem é reaproveitado (o histórico depende dele).
 - `nivel`: `facil` (FAC), `medio` (MED), `dificil` (DIF), `milhao` (MIL).
-- `tema` (prefixo): já existem `esporte` (ESP), `geografia` (GEO), `historia` (HIS), `musica` (MUS), `gerais` (GER, Conhecimentos gerais); a criar `ciencia` (CIE, Ciência e natureza), `cinema` (CIN, Cinema e TV), `lingua` (LIN, Língua e literatura).
-- `assunto`: do que trata, minúsculas com hífen. Perguntas que o jogador sentiria como "a mesma de novo" têm o mesmo assunto, mesmo em níveis diferentes (ex.: todas de finais de Copa do Mundo usam `copa-finais`). **Vazio nas 616 atuais; precisa ser preenchido.**
-- `fonte`: URL usada na conferência. Obrigatória nas novas.
+- `tema` (prefixo): `esporte` (ESP), `geografia` (GEO), `historia` (HIS), `musica` (MUS), `gerais` (GER, Conhecimentos gerais), `ciencia` (CIE, Ciência e natureza), `cinema` (CIN, Cinema e TV), `lingua` (LIN, Língua e literatura).
+- `assunto`: do que trata, minúsculas com hífen. Perguntas que o jogador sentiria como "a mesma de novo" têm o mesmo assunto, mesmo em níveis diferentes (ex.: todas de finais de Copa do Mundo usam `copa-finais`).
+- `fonte`: URL `https://` usada na conferência. Obrigatória nas novas (as 616 originais vieram sem).
 
-| Nível | Hoje | Primeira versão | Depois |
-|---|---|---|---|
-| Fácil | 184 | 325 | 650 |
-| Médio | 185 | 325 | 650 |
-| Difícil | 156 | 250 | 500 |
-| Milhão | 91 | 100 | 200 |
-| **Total** | **616** | **1.000** | **2.000** |
+| Nível | Hoje | Depois |
+|---|---|---|
+| Fácil | 325 | 650 |
+| Médio | 325 | 650 |
+| Difícil | 250 | 500 |
+| Milhão | 100 | 200 |
+| **Total** | **1.000** | **2.000** |
 
-As 384 novas da primeira versão vão quase todas para os três temas novos (começam do zero), equilibrando os oito.
+Ao crescer, manter os oito temas equilibrados.
 
 ### Como escrever
 
@@ -113,14 +113,14 @@ As 384 novas da primeira versão vão quase todas para os três temas novos (com
 
 ### Validador
 
-`ferramentas/validar_banco.py`, só biblioteca padrão do Python. Falha com:
+`python3 ferramentas/validar_banco.py [caminho]` (padrão `dados/perguntas.json`), só biblioteca padrão. Sai com código 1 se houver erro:
 
-- ID repetido, campo faltando, nível ou tema desconhecido, texto acima do limite;
+- ID repetido ou fora do formato, prefixo que não bate com nível e tema, campo faltando, nível ou tema desconhecido, texto acima do limite, explicação com mais de uma frase;
 - menos de 4 alternativas distintas;
-- `assunto` vazio;
-- pergunta nova sem `fonte`;
+- `assunto` vazio ou fora do formato;
+- pergunta nova sem `fonte` (nova = número do ID acima do maior original daquele prefixo);
 - duas perguntas iguais sem acentos, pontuação e maiúsculas;
-- duas perguntas com ≥ 60% de palavras em comum e assuntos diferentes (reescrever uma ou igualar o assunto).
+- duas perguntas com ≥ 60% de palavras em comum e assuntos diferentes (reescrever uma ou igualar o assunto). Conta palavras distintas (em comum / total das duas), ignorando palavras vazias: artigos, preposições, "qual", "quem" etc.
 
 No fim, mostra a contagem por nível e tema.
 
@@ -317,5 +317,5 @@ Conferir também por captura de tela, com a pergunta e as alternativas mais long
 2. **Visual parado:** tela do jogo nos quatro níveis e tela de início, com capturas para aprovação. Aqui se decide a cara do jogo.
 3. **Jogo completo:** todas as telas, ajudas, teclado, animações e imagem de tubo.
 4. **Som.**
-5. **Banco:** preencher `assunto` nas 616, criar o validador e chegar a 1.000 em lotes.
+5. **Banco:** `assunto` em todas, validador e 1.000 perguntas.
 6. **Entrega:** gerar o `.exe`, testar em Windows de verdade e escrever README curto, com a versão da Godot e como gerar de novo. O `.exe` não terá assinatura digital: explicar no README que o Windows pode mostrar o aviso do SmartScreen na primeira vez.

@@ -52,6 +52,11 @@ def sem_acentos(texto: str) -> str:
     return "".join(c for c in decomposto if not unicodedata.combining(c))
 
 
+def chave_alternativa(texto: str) -> str:
+    """Compara alternativas sem acentos, maiúsculas e pontuação nas pontas ("-10" e "10" continuam diferentes)."""
+    return " ".join(sem_acentos(texto).lower().split()).rstrip(".!?…,;:").strip()
+
+
 def normalizar(texto: str) -> str:
     """Minúsculas, sem acentos e sem pontuação."""
     texto = sem_acentos(texto).lower()
@@ -82,6 +87,9 @@ def validar(perguntas: list) -> list:
         if not texto_ok or not erradas_ok:
             erros.append(f"{ident}: campo com tipo errado")
             continue
+        vazios = [c for c in ("pergunta", "certa", "explicacao") if not p[c].strip()]
+        if vazios:
+            erros.append(f"{ident}: campo vazio: {', '.join(vazios)}")
 
         if ident in vistos:
             erros.append(f"{ident}: ID repetido")
@@ -106,7 +114,8 @@ def validar(perguntas: list) -> list:
 
         if len(p["pergunta"]) > LIMITE_PERGUNTA:
             erros.append(f"{ident}: pergunta com {len(p['pergunta'])} caracteres (máx. {LIMITE_PERGUNTA})")
-        for alt in [p["certa"], *p["erradas"]]:
+        alternativas = [p["certa"], *p["erradas"]]
+        for alt in alternativas:
             if len(alt) > LIMITE_ALTERNATIVA:
                 erros.append(f"{ident}: alternativa “{alt}” com {len(alt)} caracteres (máx. {LIMITE_ALTERNATIVA})")
         if len(p["explicacao"]) > LIMITE_EXPLICACAO:
@@ -114,8 +123,7 @@ def validar(perguntas: list) -> list:
         if RE_DUAS_FRASES.search(p["explicacao"]):
             erros.append(f"{ident}: explicação com mais de uma frase")
 
-        alternativas = [p["certa"], *p["erradas"]]
-        if len(alternativas) != 4 or len({" ".join(a.lower().split()) for a in alternativas}) != 4 or not all(a.strip() for a in alternativas):
+        if len(alternativas) != 4 or len({chave_alternativa(a) for a in alternativas}) != 4 or not all(a.strip() for a in alternativas):
             erros.append(f"{ident}: precisa de 4 alternativas distintas")
 
         if m and int(m[3]) > ANTIGAS.get(ident[:7], 0) and not p["fonte"].startswith("https://"):
