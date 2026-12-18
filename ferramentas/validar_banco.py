@@ -43,8 +43,8 @@ mais menos muito ja tambem nao so
 
 RE_ID = re.compile(r"^(FAC|MED|DIF|MIL)-(ESP|GEO|HIS|MUS|GER|CIE|CIN|LIN)-(\d{3})$")
 RE_ASSUNTO = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
-# Fim de frase seguido de outra frase (maiúscula ou número).
-RE_DUAS_FRASES = re.compile(r"[.!?…]\s+[A-ZÀ-Ý0-9“\"]")
+# Fim de frase seguido de outra frase (maiúscula ou número). Iniciais como “J. M.” não contam.
+RE_DUAS_FRASES = re.compile(r"(?<!\b[A-Z])[.!?…]\s+[A-ZÀ-Ý0-9“\"]")
 
 
 def sem_acentos(texto: str) -> str:
