@@ -1,8 +1,27 @@
 # Tudo ou Metade
 
-Jogo de perguntas para Windows, em Godot. Especificação completa em `CLAUDE.md`.
+Jogo de perguntas para jogar entre amigos no Windows, feito em Godot. São dois modos: o normal, com 10 perguntas, e o difícil, com 20. A escada de prêmios vai até R$ 1 milhão e há quatro ajudas. Quem erra leva metade do que juntou.
 
-**Godot 4.8-stable** (padrão, sem .NET).
+## Baixar a demo
+
+Baixe `TudoOuMetade-demo.zip` na página [Releases](https://github.com/Kaikeeksr/joguinho/releases/latest), descompacte e abra `TudoOuMetade.exe`. Não precisa instalar nada.
+
+O `.exe` não tem assinatura digital. Por isso, na primeira vez o Windows pode mostrar o aviso do SmartScreen: clique em "Mais informações" e depois em "Executar assim mesmo".
+
+## Fotos
+
+| | |
+|---|---|
+| ![Início](docs/capturas/inicio.jpg) | ![Pergunta no nível fácil](docs/capturas/jogo-facil.jpg) |
+| ![Pergunta no nível médio](docs/capturas/jogo-medio.jpg) | ![Pergunta do milhão](docs/capturas/jogo-milhao.jpg) |
+| ![Ajuda Cartas](docs/capturas/cartas.jpg) | ![Ajuda Placas](docs/capturas/placas.jpg) |
+| ![Escada de prêmios](docs/capturas/escada.jpg) | ![Novo perfil](docs/capturas/perfil.jpg) |
+
+![R$ 1 milhão](docs/capturas/ganhou.jpg)
+
+## Desenvolvimento
+
+A especificação completa está em `CLAUDE.md`. O jogo usa **Godot 4.8-stable** (padrão, sem .NET).
 
 ## Testes
 
@@ -46,4 +65,4 @@ godot --headless --path . --export-release "Windows" exportar/TudoOuMetade.exe
 
 Sai um `.exe` único de 64 bits, com o PCK embutido. Há também o preset "Linux (conferência)".
 
-O `.exe` não tem assinatura digital: na primeira vez, o Windows pode mostrar o aviso do SmartScreen. Clique em "Mais informações" e depois em "Executar assim mesmo".
+Para publicar uma nova demo, compacte o `.exe` num zip e anexe-o a uma release no GitHub.
