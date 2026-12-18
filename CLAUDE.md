@@ -76,7 +76,7 @@ Nenhuma vale na pergunta 20.
 
 ## Banco de perguntas
 
-`dados/perguntas.json`: 1.000 perguntas (primeira versão), 125 por tema.
+`dados/perguntas.json`: 2.000 perguntas, 250 por tema.
 
 ```json
 {"id": "FAC-ESP-001", "nivel": "facil", "tema": "esporte", "assunto": "volei-regras",
@@ -90,13 +90,13 @@ Nenhuma vale na pergunta 20.
 - `assunto`: do que trata, minúsculas com hífen. Perguntas que o jogador sentiria como "a mesma de novo" têm o mesmo assunto, mesmo em níveis diferentes (ex.: todas de finais de Copa do Mundo usam `copa-finais`).
 - `fonte`: URL `https://` usada na conferência. Obrigatória nas novas (as 616 originais vieram sem).
 
-| Nível | Hoje | Depois |
-|---|---|---|
-| Fácil | 325 | 650 |
-| Médio | 325 | 650 |
-| Difícil | 250 | 500 |
-| Milhão | 100 | 200 |
-| **Total** | **1.000** | **2.000** |
+| Nível | Perguntas |
+|---|---|
+| Fácil | 650 |
+| Médio | 650 |
+| Difícil | 500 |
+| Milhão | 200 |
+| **Total** | **2.000** |
 
 Ao crescer, manter os oito temas equilibrados.
 
@@ -317,5 +317,5 @@ Conferir também por captura de tela, com a pergunta e as alternativas mais long
 2. **Visual parado:** tela do jogo nos quatro níveis e tela de início, com capturas para aprovação. Aqui se decide a cara do jogo.
 3. **Jogo completo:** todas as telas, ajudas, teclado, animações e imagem de tubo.
 4. **Som.**
-5. **Banco:** `assunto` em todas, validador e 1.000 perguntas.
+5. **Banco:** `assunto` em todas, validador e 1.000 perguntas (depois ampliado para 2.000).
 6. **Entrega:** gerar o `.exe`, testar em Windows de verdade e escrever README curto, com a versão da Godot e como gerar de novo. O `.exe` não terá assinatura digital: explicar no README que o Windows pode mostrar o aviso do SmartScreen na primeira vez.
