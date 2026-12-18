@@ -7,11 +7,16 @@ func teste_banco_real_carrega() -> void:
 	checar(banco != null, "banco carregou")
 	if banco == null:
 		return
-	igual(banco.total(), 616, "616 perguntas")
-	igual(banco.ids_do_nivel("facil").size(), 184, "fácil")
-	igual(banco.ids_do_nivel("medio").size(), 185, "médio")
-	igual(banco.ids_do_nivel("dificil").size(), 156, "difícil")
-	igual(banco.ids_do_nivel("milhao").size(), 91, "milhão")
+	# As contagens exatas ficam com ferramentas/validar_banco.py; aqui, só coerência.
+	checar(banco.total() >= 616, "pelo menos as 616 originais")
+	var soma := 0
+	for nivel in Banco.NIVEIS:
+		var n := banco.ids_do_nivel(nivel).size()
+		checar(n >= 20, "nível %s com perguntas para uma partida" % nivel)
+		soma += n
+	igual(soma, banco.total(), "todas as perguntas em algum nível")
+	for id: String in banco.perguntas:
+		checar(banco.pergunta(id)["assunto"] != "", "assunto preenchido: %s" % id)
 
 
 func teste_partidas_com_banco_real() -> void:

@@ -20,6 +20,14 @@ xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --rendering-driver opengl3
   --script res://testes/capturas.gd -- <pasta> [LxA]
 ```
 
+## Banco de perguntas
+
+```sh
+python3 ferramentas/validar_banco.py
+```
+
+Valida `dados/perguntas.json` (ou o caminho passado), mostra a contagem por nível e tema e termina com código 1 se houver erro.
+
 ## Avatares e ícones
 
 ```sh
